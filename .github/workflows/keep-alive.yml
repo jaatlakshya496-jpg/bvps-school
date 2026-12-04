@@ -1,0 +1,36 @@
+name: Keep Alive (Supabase + Render)
+
+# Supabase free projects 7 din inactivity ke baad pause ho jaate hain, aur
+# Render free web service bhi idle hone par so jati hai. Ye daily ping dono ko
+# jagaye rakhta hai aur DB health ka status Actions tab me dikhata hai.
+#
+# ⚠️ GitHub 60 din repo inactivity ke baad scheduled workflows disable kar deta
+# hai — tab Actions tab se "Enable workflow" dabana padta hai.
+
+on:
+  schedule:
+    # Roz 02:30 UTC = 08:00 IST
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake Render API and verify database
+        run: |
+          set -u
+          URL="https://bvps-school-1.onrender.com/api/health/db"
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /tmp/db-health.json -w '%{http_code}' --max-time 90 "$URL" || echo "000")
+            echo "attempt $attempt -> HTTP $code"
+            cat /tmp/db-health.json 2>/dev/null || true
+            echo
+            if [ "$code" = "200" ]; then
+              echo "Database is reachable."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Database health check did not return 200. Supabase project may be paused or Render is down."
+          exit 1

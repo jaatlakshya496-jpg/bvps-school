@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Star, CheckCircle2 } from 'lucide-react';
-import { apiPost, generateSubmissionKey } from '@/lib/api';
+import { apiPost, extractApiError, generateSubmissionKey } from '@/lib/api';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
 
@@ -108,8 +108,8 @@ export default function Feedback() {
       });
       setIsSubmitted(true);
       form.reset();
-    } catch (err: any) {
-      setError(err?.error || 'Failed to submit. Please try again.');
+    } catch (err) {
+      setError(extractApiError(err));
     } finally {
       setIsLoading(false);
     }

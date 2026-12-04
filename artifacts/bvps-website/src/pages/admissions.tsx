@@ -12,6 +12,7 @@ import {
 import principalImg from '@assets/principal-ramphal-sharma.webp';
 import heroImg from '@assets/generated_images/hero-school.webp';
 import { getFeedbacks, saveFeedback, type FeedbackEntry, roleLabels } from '@/lib/feedback-store';
+import { extractApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -127,8 +128,8 @@ export default function Admissions() {
       setFeedbacks([entry, ...feedbacks]);
       setFbSubmitted(true);
       setFbName(''); setFbRole(''); setFbRating(0); setFbMessage('');
-    } catch (err: any) {
-      setFbErrors({ message: err?.error || err?.message || 'Failed to submit feedback. Please try again.' });
+    } catch (err) {
+      setFbErrors({ message: extractApiError(err) });
     }
   }
 

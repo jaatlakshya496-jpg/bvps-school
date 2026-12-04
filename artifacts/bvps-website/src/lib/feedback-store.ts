@@ -1,4 +1,4 @@
-import { apiPost, generateSubmissionKey } from '@/lib/api';
+import { apiPost, extractApiError, generateSubmissionKey } from '@/lib/api';
 
 export interface FeedbackEntry {
   id: string;
@@ -26,7 +26,7 @@ export async function saveFeedback(entry: Omit<FeedbackEntry, 'id' | 'submittedA
   );
 
   if (!res?.success) {
-    throw new Error((res as any)?.error || 'Failed to save feedback');
+    throw new Error(extractApiError(res));
   }
 
   return {

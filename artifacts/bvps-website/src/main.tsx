@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 
 import App from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 import './index.css';
 
@@ -12,4 +13,8 @@ const container = document.getElementById('root')!;
 // duplicate content na rahe. Agar JS load hi na ho, to wahi shell dikhta rehta hai.
 container.replaceChildren();
 
-createRoot(container).render(<App />);
+createRoot(container).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>,
+);

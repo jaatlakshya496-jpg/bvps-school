@@ -3,9 +3,9 @@ import { useLocation } from 'wouter';
 import { Helmet } from 'react-helmet-async';
 import {
   LayoutDashboard, Newspaper, IndianRupee, MessageSquare, LogOut, ExternalLink,
-  GraduationCap, Mail, Globe2, Images,
+  GraduationCap, Mail, Globe2, Images, DatabaseZap, RefreshCw, Loader2,
 } from 'lucide-react';
-import { apiAdminStatus, apiLogout, isAuthError, setCsrfToken } from '@/lib/api';
+import { apiAdminStatus, apiDbHealth, apiLogout, isAuthError, setCsrfToken } from '@/lib/api';
 import { getAdminEmail, clearAdminSession, setAdminSession } from '@/lib/admin-store';
 import { AdminLogin } from './AdminLogin';
 import { AdminDashboard } from './views/AdminDashboard';
@@ -46,6 +46,23 @@ export default function AdminPortal() {
   const [email, setEmail] = useState<string>(() => getAdminEmail());
   const [checking, setChecking] = useState(true);
   const [sessionError, setSessionError] = useState('');
+  const [dbDown, setDbDown] = useState(false);
+  const [dbRetrying, setDbRetrying] = useState(false);
+
+  // Supabase paused/DB down ho toh owner ko seedha portal me batao — warna
+  // "Messages" khaali dikhta hai aur lagta hai ki koi message aaya hi nahi.
+  useEffect(() => {
+    let active = true;
+    apiDbHealth().then(ok => { if (active) setDbDown(!ok); });
+    return () => { active = false; };
+  }, []);
+
+  async function retryDb() {
+    setDbRetrying(true);
+    const ok = await apiDbHealth();
+    setDbDown(!ok);
+    setDbRetrying(false);
+  }
 
   // HttpOnly cookie hai, isliye localStorage se "logged in" guess nahi kar
   // sakte. Har mount par server se status poochte hain — 200 par session valid
@@ -209,6 +226,32 @@ export default function AdminPortal() {
             </a>
           </div>
         </header>
+
+        {dbDown && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-5 py-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-w-5xl mx-auto">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <DatabaseZap className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-amber-900">Database abhi available nahi hai</p>
+                  <p className="text-xs text-amber-800 leading-relaxed mt-0.5">
+                    Messages, fees aur blog load/save nahi ho rahe. Naye form submissions email/WhatsApp se owner tak
+                    pahunch rahe hain. Supabase dashboard me project restore karein, phir Retry dabayein.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={retryDb}
+                disabled={dbRetrying}
+                className="inline-flex items-center justify-center gap-1.5 shrink-0 self-start sm:self-auto rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-60 transition-colors"
+              >
+                {dbRetrying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
 
         <main className="flex-1 p-4 sm:p-5 overflow-x-auto">
           {view === 'dashboard' && <AdminDashboard onExpired={onExpired} />}

@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { apiPost, generateSubmissionKey } from '@/lib/api';
+import { apiPost, extractApiError, generateSubmissionKey } from '@/lib/api';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
 
@@ -58,8 +58,8 @@ export default function Contact() {
       setIsSubmitted(true);
       setIsLoading(false);
       form.reset();
-    } catch (err: any) {
-      setError(err.error || "Failed to submit. Please try again.");
+    } catch (err) {
+      setError(extractApiError(err));
       setIsLoading(false);
     }
   }
