@@ -45,33 +45,57 @@ export type ApiError = {
 function normalizeErrorMessage(json: unknown): string {
   if (!json || typeof json !== 'object') return '';
   const body = json as { error?: unknown; message?: unknown };
+  // Zod validation errors `error: [{ code, path, message }]` array me aate hain.
   if (Array.isArray(body.error)) {
-    const first = body.error[0] as { message?: string } | undefined;
-    if (first?.message) return first.message;
+    const first = body.error[0] as { message?: string; path?: unknown[] } | undefined;
+    if (first?.message) {
+      const field = Array.isArray(first.path) && first.path.length ? `${first.path[0]}: ` : '';
+      return `${field}${first.message}`;
+    }
   }
-  if (typeof body.error === 'string') return body.error;
-  if (typeof body.message === 'string') return body.message;
+  if (typeof body.error === 'string' && body.error.trim()) return body.error;
+  if (typeof body.message === 'string' && body.message.trim()) return body.message;
   return '';
 }
 
+/**
+ * Request timeout: Render free service cold start par 30–60s le sakta hai aur
+ * network kabhi-kabhi hang ho jata hai. Timeout ke bina form ka spinner hamesha
+ * ghoomta rehta hai. 30s ke baad abort kar ke clear error dikhate hain.
+ */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 async function request<T>(url: string, init: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetch(url, { ...init, credentials: 'include' });
-  } catch {
+    res = await fetch(url, { ...init, credentials: 'include', signal: controller.signal });
+  } catch (err) {
+    const aborted = (err as { name?: string } | undefined)?.name === 'AbortError';
     throw {
       status: 0,
-      error: 'Server se connect nahi ho paya. Internet check karein aur dobara koshish karein.',
+      error: aborted
+        ? 'Server ne jawab dene me bahut der laga di. Internet check karein aur dobara koshish karein.'
+        : 'Server se connect nahi ho paya. Internet check karein aur dobara koshish karein.',
     } satisfies ApiError;
+  } finally {
+    clearTimeout(timer);
   }
 
   const json = await res.json().catch(() => null);
 
   if (!res.ok) {
+    // ⚠️ Spread ka order important hai: server ka raw body PEHLE, phir
+    // normalized `status`/`error`. Pehle `error` set ho kar baad me raw body
+    // spread hoti thi, jisse Zod ka `error` array (objects) `err.error` me
+    // chala jata tha. Forms usay seedha JSX me render karte the →
+    // "Objects are not valid as a React child" → poora app blank.
+    const body = json && typeof json === 'object' ? (json as Record<string, unknown>) : {};
     throw {
+      ...body,
       status: res.status,
       error: normalizeErrorMessage(json) || `Request failed (${res.status}). Please try again.`,
-      ...(json && typeof json === 'object' ? json : {}),
     } satisfies ApiError;
   }
 
@@ -140,6 +164,37 @@ export async function apiAdminStatus(): Promise<AdminSessionInfo> {
   return res?.data ?? { email: '' };
 }
 
+export type AdminPublicConfig = { githubEnabled: boolean };
+
+/** Public admin config — GitHub login button dikhana hai ya nahi. */
+export async function apiAdminConfig(): Promise<AdminPublicConfig> {
+  try {
+    const res = await apiGet<{ success?: boolean; data?: AdminPublicConfig }>('/admin/config');
+    return { githubEnabled: Boolean(res?.data?.githubEnabled) };
+  } catch {
+    // Config fail ho toh email/password login hamesha available rahe.
+    return { githubEnabled: false };
+  }
+}
+
+/**
+ * GitHub OAuth ke liye full-page redirect URL. Ise `fetch` na karo — browser
+ * GitHub par jata hai aur callback par HttpOnly session cookie set hoti hai.
+ */
+export function adminGithubLoginUrl(): string {
+  return `${API_BASE_URL}/api/admin/github/start`;
+}
+
+/** DB health check — admin portal ka "database down" banner. */
+export async function apiDbHealth(): Promise<boolean> {
+  try {
+    const res = await apiGet<{ status?: string; database?: string }>('/health/db');
+    return res?.database === 'ok';
+  } catch {
+    return false;
+  }
+}
+
 export async function apiLogin(
   email: string,
   password: string,
@@ -200,11 +255,28 @@ export function isAuthError(err: unknown): boolean {
   return status === 401 || status === 403;
 }
 
+/**
+ * Kisi bhi error shape se ek **plain string** nikalta hai. Forms me hamesha
+ * yahi use karo — kabhi `err.error` seedha JSX me mat render karo, kyunki
+ * validation errors array/object ho sakte hain aur React poora app crash kar
+ * deta hai (blank white page).
+ */
 export function extractApiError(err: unknown): string {
-  const e = err as { error?: unknown; message?: string };
-  if (Array.isArray(e?.error)) {
-    const first = e.error[0] as { message?: string } | undefined;
-    if (first?.message) return first.message;
+  if (typeof err === 'string' && err.trim()) return err;
+  if (err instanceof Error) {
+    const apiErr = err as Error & { error?: unknown };
+    if (typeof apiErr.error === 'string' && apiErr.error.trim()) return apiErr.error;
+    if (err.message.trim()) return err.message;
   }
-  return typeof e?.error === 'string' ? e.error : (e?.message ?? 'Something went wrong. Please try again.');
+  const e = err as { error?: unknown; message?: unknown } | null | undefined;
+  if (Array.isArray(e?.error)) {
+    const first = e.error[0] as { message?: string; path?: unknown[] } | undefined;
+    if (first?.message) {
+      const field = Array.isArray(first.path) && first.path.length ? `${first.path[0]}: ` : '';
+      return `${field}${first.message}`;
+    }
+  }
+  if (typeof e?.error === 'string' && e.error.trim()) return e.error;
+  if (typeof e?.message === 'string' && e.message.trim()) return e.message;
+  return 'Something went wrong. Please try again.';
 }

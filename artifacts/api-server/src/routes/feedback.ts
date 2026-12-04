@@ -4,6 +4,7 @@ import { db } from "@workspace/db";
 import { feedbackSubmissionsTable } from "@workspace/db";
 import { z } from "zod";
 import { notify, whatsAppClickLink, type Notification } from "../lib/notify";
+import { logDbFailure, notifyWithoutDb } from "../lib/notify-fallback";
 import { formLimiter } from "../lib/rate-limit";
 import {
   honeypotField,
@@ -87,7 +88,23 @@ router.post("/", formLimiter, async (req: Request, res: Response) => {
     }
     if (!insertedId) throw new Error("Feedback insert returned no row");
   } catch (dbErr) {
-    console.error("Feedback DB save error:", dbErr);
+    logDbFailure("feedback", dbErr);
+
+    // DB down par bhi feedback owner tak email/WhatsApp se pahunche.
+    const fallback = await notifyWithoutDb(notification);
+    if (fallback.emailSent || fallback.whatsappSent) {
+      res.status(202).json({
+        success: true,
+        message:
+          "Feedback received — the school office has been notified. (The online archive is temporarily unavailable.)",
+        savedToDb: false,
+        emailSent: fallback.emailSent,
+        whatsappSent: fallback.whatsappSent,
+        whatsappUrl,
+      });
+      return;
+    }
+
     res.status(503).json({
       success: false,
       savedToDb: false,

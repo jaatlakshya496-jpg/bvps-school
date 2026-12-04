@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { apiPost, generateSubmissionKey } from '@/lib/api';
+import { apiPost, extractApiError, generateSubmissionKey } from '@/lib/api';
 
 export default function Application() {
   const [submitted, setSubmitted] = useState(false);
@@ -74,8 +74,8 @@ export default function Application() {
           address: '', previousSchool: '', message: '',
         });
       })
-      .catch((err: any) => {
-        setError(err.error || "Failed to submit. Please try again.");
+      .catch((err) => {
+        setError(extractApiError(err));
         setIsLoading(false);
       });
   }

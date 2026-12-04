@@ -4,8 +4,8 @@ import { db } from "@workspace/db";
 import { admissionEnquiriesTable } from "@workspace/db";
 import { z } from "zod";
 import { notify, whatsAppClickLink, type Notification } from "../lib/notify";
+import { logDbFailure, notifyWithoutDb } from "../lib/notify-fallback";
 import { formLimiter } from "../lib/rate-limit";
-import { publicError } from "../lib/http";
 import {
   addressField,
   honeypotField,
@@ -129,9 +129,25 @@ router.post("/", formLimiter, async (req: Request, res: Response) => {
 
     if (!insertedId) throw new Error("Admission insert returned no row");
   } catch (dbErr) {
-    console.error("Admission DB save error:", dbErr);
-    // DB fail hone par "success" kabhi nahi. PDF/WhatsApp manual fallback link
-    // diya jaata hai taaki enquiry gum na ho.
+    logDbFailure("admissions", dbErr);
+
+    // DB down ho toh bhi application gum na ho — email/WhatsApp se owner tak
+    // bhejo. Koi channel deliver ho toh 202 + success (archive nahi bana).
+    const fallback = await notifyWithoutDb(notification);
+    if (fallback.emailSent || fallback.whatsappSent) {
+      res.status(202).json({
+        success: true,
+        message:
+          "Application received — the school office has been notified. (The online archive is temporarily unavailable.)",
+        savedToDb: false,
+        emailSent: fallback.emailSent,
+        whatsappSent: fallback.whatsappSent,
+        whatsappUrl,
+      });
+      return;
+    }
+
+    // Sab channels fail — visitor ko clear error + manual WhatsApp link.
     res.status(503).json({
       success: false,
       savedToDb: false,

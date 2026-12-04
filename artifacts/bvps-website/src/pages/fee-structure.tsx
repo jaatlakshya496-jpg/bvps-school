@@ -3,7 +3,7 @@ import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Link } from 'wouter';
 import { IndianRupee, CheckCircle2, Phone, ArrowLeft, Info, BookOpen, FlaskConical, TrendingUp, Palette, ChevronDown, Copy, Check, QrCode, Smartphone, Lock, X, Save, RotateCcw, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import QRCode from 'react-qr-code';
-import { apiGet, apiGetAdmin, apiSend } from '@/lib/api';
+import { apiGet, apiGetAdmin, apiSend, extractApiError } from '@/lib/api';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
 import heroImg from '@assets/bal-vikas-public-school-kalayat-kaithal-schools-3t6w6qk_1784611430223.webp';
@@ -278,11 +278,11 @@ export default function FeeStructure() {
         setFees(normalized);
         setPassInput('');
       }
-    } catch (err: any) {
-      const msg = String(err?.error ?? '').toLowerCase();
+    } catch (err) {
+      const msg = extractApiError(err).toLowerCase();
       if (msg.includes('not configured')) setAuthError('Admin passcode server par set nahi hai (ADMIN_SECRET).');
-      else if (msg.includes('forbidden')) setAuthError('Galat passcode. Dobara koshish karein.');
-      else setAuthError('Server se connect nahi ho paya. Internet/server check karein.');
+      else if (msg.includes('forbidden') || msg.includes('invalid passcode')) setAuthError('Galat passcode. Dobara koshish karein.');
+      else setAuthError(extractApiError(err));
     } finally {
       setChecking(false);
     }
@@ -299,14 +299,14 @@ export default function FeeStructure() {
         setDraft(normalized);
       }
       setSaveMsg('Fees save ho gayi ✅');
-    } catch (err: any) {
-      const msg = String(err?.error ?? '').toLowerCase();
-      if (msg.includes('forbidden')) {
+    } catch (err) {
+      const msg = extractApiError(err).toLowerCase();
+      if (msg.includes('forbidden') || msg.includes('unauthorized')) {
         setAdminKey('');
         localStorage.removeItem(ADMIN_KEY_STORAGE);
         setSaveMsg('Session expire ho gaya — dobara passcode daalein.');
       } else {
-        setSaveMsg(err?.error ?? 'Fees save nahi ho payi. Dobara koshish karein.');
+        setSaveMsg(extractApiError(err));
       }
     } finally {
       setSaving(false);

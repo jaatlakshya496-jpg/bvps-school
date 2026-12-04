@@ -1,8 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
-import { GraduationCap, Lock, Mail, Loader2, ArrowLeft } from 'lucide-react';
-import { apiLogin } from '@/lib/api';
+import { GraduationCap, Lock, Mail, Loader2, ArrowLeft, Github, ShieldCheck } from 'lucide-react';
+import { adminGithubLoginUrl, apiAdminConfig, apiLogin } from '@/lib/api';
 import { setAdminSession } from '@/lib/admin-store';
+
+/**
+ * GitHub OAuth callback error codes -> friendly Hinglish messages.
+ * Backend `?github_error=<code>` ke saath `/admin` par redirect karta hai.
+ */
+const GITHUB_ERRORS: Record<string, string> = {
+  github_not_configured: 'GitHub login abhi server par set nahi hai. Email/password se login karein.',
+  github_allowlist_missing: 'GitHub login ke liye koi owner account allow nahi hai. Email/password use karein.',
+  not_owner: 'Yeh GitHub account owner ke roop me registered nahi hai. Sirf school owner ka account allowed hai.',
+  state_mismatch: 'GitHub login verify nahi ho paya (security check). Dobara koshish karein.',
+  missing_code: 'GitHub ne login complete nahi kiya. Dobara koshish karein.',
+  token_exchange_failed: 'GitHub se connection fail ho gaya. Thodi der baad dobara koshish karein.',
+  github_user_failed: 'GitHub profile read nahi ho payi. Dobara koshish karein.',
+  session_failed: 'Login session ban nahi paya. Server configuration check karein.',
+  oauth_failed: 'GitHub login me technical dikkat aayi. Email/password se login karein.',
+};
 
 export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void; initialError?: string }) {
   const [email, setEmail] = useState('');
@@ -10,6 +26,41 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState(initialError ?? '');
   const [loading, setLoading] = useState(false);
+  const [githubEnabled, setGithubEnabled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    // GitHub button sirf tab dikhao jab server par OAuth configured ho.
+    apiAdminConfig().then(config => {
+      if (active) setGithubEnabled(config.githubEnabled);
+    });
+
+    // Callback error / success query params padho aur URL saaf karo, taaki
+    // refresh par purana message dobara na aaye.
+    const params = new URLSearchParams(window.location.search);
+    const githubError = params.get('github_error');
+    const githubOk = params.get('github');
+
+    if (githubError) {
+      setError(GITHUB_ERRORS[githubError] ?? 'GitHub login fail ho gaya. Email/password se koshish karein.');
+    } else if (githubOk === 'ok') {
+      setError('');
+    }
+
+    if (githubError || githubOk) {
+      params.delete('github_error');
+      params.delete('github');
+      const qs = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash,
+      );
+    }
+
+    return () => { active = false; };
+  }, []);
 
   async function handleSubmit() {
     if (!email.trim() || !password) {
@@ -57,6 +108,24 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
               <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
                 {error}
               </div>
+            )}
+
+            {githubEnabled && (
+              <>
+                <a
+                  href={adminGithubLoginUrl()}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-slate-900 text-white font-bold rounded-xl h-12 text-sm hover:bg-slate-800 transition-colors"
+                >
+                  <Github className="w-4 h-4" /> Continue with GitHub
+                </a>
+                <div className="flex items-center gap-3" aria-hidden="true">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    or email &amp; password
+                  </span>
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+              </>
             )}
 
             <div>
@@ -121,8 +190,9 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
               {loading ? 'Logging in…' : 'Login to Admin Portal'}
             </button>
 
-            <p className="text-xs text-muted-foreground text-center leading-relaxed">
-              Sirf school admin ke liye. Correct Gmail aur password daalein.
+            <p className="text-xs text-muted-foreground text-center leading-relaxed inline-flex items-center justify-center gap-1.5 w-full">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              Sirf school owner ke liye. GitHub ya email/password se login karein.
             </p>
 
             <Link
