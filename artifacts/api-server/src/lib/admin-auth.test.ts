@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { requireAdmin } from "./admin-auth";
-import { createAdminSession } from "./session";
+import { createAdminSession, sessionCookieName } from "./session";
 import type { Request, Response, NextFunction } from "express";
 
 function makeReq(opts: { token?: string; csrf?: string; key?: string; method?: string }): Request {
@@ -10,25 +10,33 @@ function makeReq(opts: { token?: string; csrf?: string; key?: string; method?: s
   return {
     method: opts.method ?? "GET",
     headers,
-    cookies: opts.token ? { bvps_admin_session: opts.token } : {},
+    cookies: opts.token ? { [sessionCookieName()]: opts.token } : {},
   } as unknown as Request;
 }
 
 function makeRes(): Response {
   const res = {
     statusCode: 200,
-    status(code: number) { res.statusCode = code; return res; },
+    status(code: number) {
+      res.statusCode = code;
+      return res;
+    },
     json: () => res,
   } as unknown as Response;
   return res;
 }
 
-function run(req: Request, res: Response) {
+function run(req: Request, _res: Response) {
   let nextCalled = false;
   let statusCode: number | undefined;
-  const next: NextFunction = () => { nextCalled = true; };
+  const next: NextFunction = () => {
+    nextCalled = true;
+  };
   const wrapped = {
-    status: (code: number) => { statusCode = code; return wrapped; },
+    status: (code: number) => {
+      statusCode = code;
+      return wrapped;
+    },
     json: () => wrapped,
   } as unknown as Response;
   requireAdmin(req, wrapped, next);
@@ -36,21 +44,13 @@ function run(req: Request, res: Response) {
 }
 
 describe("requireAdmin", () => {
-  const prevLegacy = process.env.ALLOW_LEGACY_ADMIN_KEY;
-
   beforeEach(() => {
     process.env.ADMIN_SESSION_SECRET = "test-session-secret";
-    delete process.env.ALLOW_LEGACY_ADMIN_KEY;
+    process.env.ADMIN_PASSWORD = "test-admin-password";
   });
 
-  afterEach(() => {
-    if (prevLegacy === undefined) delete process.env.ALLOW_LEGACY_ADMIN_KEY;
-    else process.env.ALLOW_LEGACY_ADMIN_KEY = prevLegacy;
-  });
-
-  it("rejects with 401 when no session exists and legacy key is disabled", () => {
-    const res = makeRes();
-    const out = run(makeReq({ method: "GET" }), res);
+  it("rejects with 401 when no session exists", () => {
+    const out = run(makeReq({ method: "GET" }), makeRes());
     expect(out.nextCalled).toBe(false);
     expect(out.status).toBe(401);
   });
@@ -75,15 +75,10 @@ describe("requireAdmin", () => {
     expect(out.status).toBe(403);
   });
 
-  it("accepts the legacy x-admin-key only when ALLOW_LEGACY_ADMIN_KEY is true", () => {
+  it("never accepts the removed legacy x-admin-key header, even with the right secret", () => {
     process.env.ADMIN_SECRET = "legacy-secret";
-    process.env.ALLOW_LEGACY_ADMIN_KEY = "true";
     const out = run(makeReq({ key: "legacy-secret", method: "GET" }), makeRes());
-    expect(out.nextCalled).toBe(true);
-
-    process.env.ALLOW_LEGACY_ADMIN_KEY = "false";
-    const out2 = run(makeReq({ key: "legacy-secret", method: "GET" }), makeRes());
-    expect(out2.nextCalled).toBe(false);
-    expect(out2.status).toBe(401);
+    expect(out.nextCalled).toBe(false);
+    expect(out.status).toBe(401);
   });
 });

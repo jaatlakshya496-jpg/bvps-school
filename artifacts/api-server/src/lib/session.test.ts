@@ -77,6 +77,19 @@ describe("admin session", () => {
     expect(verifySessionToken(undefined)).toBeNull();
   });
 
+  it("invalidates existing sessions when the admin password or 2FA secret changes", () => {
+    const prevPassword = process.env.ADMIN_PASSWORD;
+    const created = createAdminSession("admin@bvps.edu")!;
+    expect(verifySessionToken(created.token)).not.toBeNull();
+
+    process.env.ADMIN_PASSWORD = "a-brand-new-password";
+    expect(verifySessionToken(created.token)).toBeNull();
+
+    if (prevPassword === undefined) delete process.env.ADMIN_PASSWORD;
+    else process.env.ADMIN_PASSWORD = prevPassword;
+    expect(verifySessionToken(created.token)).not.toBeNull();
+  });
+
   it("rejects an expired session", () => {
     const created = createAdminSession("admin@bvps.edu")!;
     vi.setSystemTime(new Date(created.session.exp + 1000));
@@ -137,12 +150,12 @@ describe("admin session", () => {
       else process.env.NODE_ENV = prevNodeEnv;
     });
 
-    it("uses the default 8h lifetime with HttpOnly + Secure + SameSite=None flags in production", () => {
+    it("uses the default 8h lifetime with HttpOnly + Secure + SameSite=Lax flags in production", () => {
       process.env.NODE_ENV = "production";
       const opts = sessionCookieOptions();
       expect(opts.httpOnly).toBe(true);
       expect(opts.secure).toBe(true);
-      expect(opts.sameSite).toBe("none");
+      expect(opts.sameSite).toBe("lax");
       expect(opts.path).toBe("/");
       expect(opts.maxAge).toBe(SESSION_TTL_MS);
     });
@@ -153,7 +166,7 @@ describe("admin session", () => {
       expect(opts.maxAge).toBe(REMEMBERED_SESSION_TTL_MS);
       expect(opts.httpOnly).toBe(true);
       expect(opts.secure).toBe(true);
-      expect(opts.sameSite).toBe("none");
+      expect(opts.sameSite).toBe("lax");
     });
 
     it("sets the session cookie with the lifetime the session was created with", () => {
@@ -172,7 +185,7 @@ describe("admin session", () => {
       expect(capturedOpts!.maxAge).toBe(REMEMBERED_SESSION_TTL_MS);
       expect(capturedOpts!.httpOnly).toBe(true);
       expect(capturedOpts!.secure).toBe(true);
-      expect(capturedOpts!.sameSite).toBe("none");
+      expect(capturedOpts!.sameSite).toBe("lax");
     });
   });
 });

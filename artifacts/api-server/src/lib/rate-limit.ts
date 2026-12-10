@@ -111,6 +111,19 @@ export const loginEmailLimiter = createRateLimiter({
   },
 });
 
+/**
+ * Global "account" limiter — distributed brute force (bahut se IPs, same
+ * owner account) ko slow karta hai. Isliye sab attempts ek hi bucket me count
+ * hote hain. Limit jaan-boojh kar zyada hai (20 / 15 min), taaki normal owner
+ * kabhi atke nahi — sirf attack pattern rukta hai.
+ */
+export const loginAccountLimiter = createRateLimiter({
+  name: "admin-login-account",
+  windowMs: 15 * 60_000,
+  max: 20,
+  key: () => "owner",
+});
+
 /** Public forms: ek IP se 15 minute me 8 submissions. */
 export const formLimiter = createRateLimiter({
   name: "public-form",

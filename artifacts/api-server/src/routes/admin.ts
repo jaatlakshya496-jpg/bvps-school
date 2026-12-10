@@ -11,15 +11,27 @@ import {
 import { z } from "zod";
 import { requireAdmin } from "../lib/admin-auth";
 import { publicError } from "../lib/http";
-import { loginEmailLimiter, loginIpLimiter, passcodeLimiter } from "../lib/rate-limit";
+import {
+  loginAccountLimiter,
+  loginEmailLimiter,
+  loginIpLimiter,
+  passcodeLimiter,
+} from "../lib/rate-limit";
 import {
   clearSessionCookie,
   createAdminSession,
   readSession,
   revokeSession,
+  sessionSigningConfigured,
   setSessionCookie,
   timingSafeStringEqual,
 } from "../lib/session";
+import {
+  getTotpSecret,
+  totpConfigState,
+  verifyTotp,
+  verifyTotpRecoveryCode,
+} from "../lib/totp";
 
 const router = Router();
 
@@ -69,19 +81,62 @@ function githubErrorRedirect(res: Response, code: string) {
 const credentialSchema = z.object({
   email: z.string().trim().max(254).optional(),
   password: z.string().max(200).optional(),
+  // 2FA enabled hone par 6-digit authenticator code (ya emergency recovery code).
+  totp: z.string().trim().max(12).optional(),
+  recoveryCode: z.string().trim().max(200).optional(),
   // "Remember this device" — sirf exact boolean `true` 30-day session enable karta.
   remember: z.boolean().optional(),
 });
 
+/**
+ * Login ke liye email/password + session signing zaroori hai. `ADMIN_SECRET`
+ * (fee-page passcode) alag credential hai — uske bina bhi admin portal login
+ * chalta rahega, taaki ek env var missing hone par poora portal na ruke.
+ */
 function adminConfigured(res: Response): boolean {
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || !ADMIN_SECRET) {
+  const missing: string[] = [];
+  if (!ADMIN_EMAIL) missing.push("ADMIN_EMAIL");
+  if (!ADMIN_PASSWORD) missing.push("ADMIN_PASSWORD");
+  if (!sessionSigningConfigured()) missing.push("ADMIN_SESSION_SECRET (32+ random chars)");
+  if (missing.length) {
     res.status(500).json({
       success: false,
-      error: "Admin not configured. Set ADMIN_EMAIL, ADMIN_PASSWORD and ADMIN_SECRET on the server.",
+      error: `Admin login not configured. Missing: ${missing.join(", ")}.`,
     });
     return false;
   }
   return true;
+}
+
+function passcodeConfigured(res: Response): boolean {
+  if (!ADMIN_SECRET) {
+    res.status(500).json({
+      success: false,
+      error: "Fee passcode not configured. Set ADMIN_SECRET on the server.",
+    });
+    return false;
+  }
+  // Passcode unlock bhi wahi signed session deta hai, jisme admin email hota hai.
+  if (!ADMIN_EMAIL) {
+    res.status(500).json({
+      success: false,
+      error: "Admin not configured. Set ADMIN_EMAIL on the server.",
+    });
+    return false;
+  }
+  if (!sessionSigningConfigured()) {
+    res.status(500).json({
+      success: false,
+      error: "Session signing not configured. Set ADMIN_SESSION_SECRET on the server.",
+    });
+    return false;
+  }
+  return true;
+}
+
+/** Brute-force ko slow karne ke liye failed login par chhota fixed delay. */
+function failedLoginDelay(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 350));
 }
 
 function issueSession(res: Response, email: string, remember = false) {
@@ -106,9 +161,15 @@ function issueSession(res: Response, email: string, remember = false) {
 // Public config: login page isse decide karta hai ki "Continue with GitHub"
 // button dikhana hai ya nahi. Koi secret leak nahi hota — sirf boolean.
 router.get("/config", (_req: Request, res: Response) => {
+  const totp = totpConfigState();
   res.json({
     success: true,
-    data: { githubEnabled: githubConfigError() === null },
+    data: {
+      githubEnabled: githubConfigError() === null,
+      // Frontend ko sirf boolean chahiye — secret kabhi response me nahi.
+      totpEnabled: totp === "enabled",
+      totpMisconfigured: totp === "misconfigured",
+    },
   });
 });
 
@@ -228,39 +289,90 @@ router.get("/github/callback", async (req: Request, res: Response) => {
 // me sirf email, CSRF token aur expiry jaati hai — ADMIN_SECRET kabhi nahi.
 // `remember` boolean optional hai; server hi decide karta hai ki session 8h (default)
 // ya 30 din (sirf exact boolean `true` pe) rahegi.
-router.post("/login", loginIpLimiter, loginEmailLimiter, (req: Request, res: Response) => {
-  if (!adminConfigured(res)) return;
+//
+// Security layers (sab server-side, frontend par koi bharosa nahi):
+//  1. IP limiter (10 / 15 min) + email limiter (5 / 15 min) + global account
+//     limiter (20 / 15 min) — distributed brute force bhi thak jaata hai.
+//  2. Constant-time compare (email + password dono).
+//  3. Optional 2FA (ADMIN_TOTP_SECRET) — authenticator code ya recovery code.
+//  4. Fixed 350ms delay failed attempts par (credential stuffing slow).
+//  5. Har attempt audit log hota hai (sirf IP + success flag, password nahi).
+router.post(
+  "/login",
+  loginIpLimiter,
+  loginEmailLimiter,
+  loginAccountLimiter,
+  async (req: Request, res: Response) => {
+    if (!adminConfigured(res)) return;
 
-  const parsed = credentialSchema.safeParse(req.body ?? {});
-  if (!parsed.success) {
-    res.status(400).json({ success: false, error: "Invalid email or password" });
-    return;
-  }
+    const parsed = credentialSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ success: false, error: "Invalid email or password" });
+      return;
+    }
 
-  const email = parsed.data.email ?? "";
-  const password = parsed.data.password ?? "";
-  const emailOk = email.trim().toLowerCase() === ADMIN_EMAIL!.toLowerCase();
-  const passwordOk = timingSafeStringEqual(password, ADMIN_PASSWORD!);
+    const email = (parsed.data.email ?? "").trim().toLowerCase();
+    const password = parsed.data.password ?? "";
+    const emailOk = timingSafeStringEqual(email, (ADMIN_EMAIL ?? "").toLowerCase());
+    const passwordOk = timingSafeStringEqual(password, ADMIN_PASSWORD ?? "");
 
-  if (!emailOk || !passwordOk) {
-    res.status(401).json({ success: false, error: "Invalid email or password" });
-    return;
-  }
+    if (!emailOk || !passwordOk) {
+      await failedLoginDelay();
+      console.warn(`[admin/login] failed email/password attempt ip=${req.ip}`);
+      res.status(401).json({ success: false, error: "Invalid email or password" });
+      return;
+    }
 
-  issueSession(res, ADMIN_EMAIL!, parsed.data.remember === true);
-});
+    // 2FA enabled ho toh authenticator code / recovery code zaroori hai.
+    const totpState = totpConfigState();
+    if (totpState === "misconfigured") {
+      console.error("[admin/login] ADMIN_TOTP_SECRET is set but is not valid base32 — 2FA fails closed.");
+      res.status(503).json({
+        success: false,
+        error: "Two-factor authentication is misconfigured on the server (ADMIN_TOTP_SECRET).",
+      });
+      return;
+    }
+    if (totpState === "enabled") {
+      const secret = getTotpSecret()!;
+      const code = parsed.data.totp ?? "";
+      const recovery = parsed.data.recoveryCode ?? "";
+      const recoveryUsed = recovery.length > 0 && verifyTotpRecoveryCode(recovery);
+      const codeOk = verifyTotp(secret, code) || recoveryUsed;
+      if (!codeOk) {
+        await failedLoginDelay();
+        console.warn(`[admin/login] failed 2FA attempt ip=${req.ip}`);
+        res.status(401).json({
+          success: false,
+          error: "Authenticator code galat hai ya missing hai. App me 6-digit code daalein.",
+          totpRequired: true,
+        });
+        return;
+      }
+      if (recoveryUsed) {
+        console.warn(`[admin/login] recovery code used ip=${req.ip} (rotate it now)`);
+      }
+    }
+
+    console.info(`[admin/login] success ip=${req.ip} remember=${parsed.data.remember === true}`);
+    issueSession(res, ADMIN_EMAIL!, parsed.data.remember === true);
+  },
+);
 
 // Fee editor ka passcode gate. Purana design ADMIN_SECRET ko localStorage me
-// rakhta tha; ab passcode sirf ek baar verify hota hai aur cookie milti hai.
+// rakhta tha; ab passcode sirf ek baar verify hota hai aur HttpOnly cookie
+// milti hai — browser me kabhi secret store nahi hota.
 router.post("/session", passcodeLimiter, (req: Request, res: Response) => {
-  if (!adminConfigured(res)) return;
+  if (!passcodeConfigured(res)) return;
 
   const secret = typeof req.body?.secret === "string" ? req.body.secret : "";
   if (!secret || secret.length > 200 || !timingSafeStringEqual(secret, ADMIN_SECRET!)) {
+    console.warn(`[admin/session] failed passcode attempt ip=${req.ip}`);
     res.status(401).json({ success: false, error: "Invalid passcode" });
     return;
   }
 
+  console.info(`[admin/session] passcode unlock ip=${req.ip}`);
   issueSession(res, ADMIN_EMAIL!);
 });
 
@@ -281,7 +393,8 @@ router.get("/status", requireAdmin, (_req: Request, res: Response) => {
       // ke bina kaam nahi aata.
       csrfToken: session?.csrf ?? null,
       expiresAt: session ? new Date(session.exp).toISOString() : null,
-      mode: session ? "cookie" : "legacy-key",
+      mode: "cookie",
+      totpEnabled: totpConfigState() === "enabled",
     },
   });
 });

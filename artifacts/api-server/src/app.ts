@@ -61,7 +61,7 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "x-csrf-token", ...(process.env.ALLOW_LEGACY_ADMIN_KEY === "true" ? ["x-admin-key"] : [])],
+    allowedHeaders: ["Content-Type", "x-csrf-token"],
     exposedHeaders: ["Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset"],
     maxAge: 86_400,
     optionsSuccessStatus: 204,

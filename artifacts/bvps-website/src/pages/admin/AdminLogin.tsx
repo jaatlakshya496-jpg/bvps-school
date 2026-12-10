@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
-import { GraduationCap, Lock, Mail, Loader2, ArrowLeft, Github, ShieldCheck } from 'lucide-react';
+import { GraduationCap, Lock, Mail, Loader2, ArrowLeft, Github, ShieldCheck, KeyRound } from 'lucide-react';
 import { adminGithubLoginUrl, apiAdminConfig, apiLogin } from '@/lib/api';
 import { setAdminSession } from '@/lib/admin-store';
 
@@ -27,13 +27,21 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
   const [error, setError] = useState(initialError ?? '');
   const [loading, setLoading] = useState(false);
   const [githubEnabled, setGithubEnabled] = useState(false);
+  const [totpEnabled, setTotpEnabled] = useState(false);
+  const [totpMisconfigured, setTotpMisconfigured] = useState(false);
+  const [totp, setTotp] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState('');
 
   useEffect(() => {
     let active = true;
 
-    // GitHub button sirf tab dikhao jab server par OAuth configured ho.
+    // GitHub button / 2FA field sirf tab dikhao jab server par configured ho.
     apiAdminConfig().then(config => {
-      if (active) setGithubEnabled(config.githubEnabled);
+      if (!active) return;
+      setGithubEnabled(config.githubEnabled);
+      setTotpEnabled(config.totpEnabled);
+      setTotpMisconfigured(config.totpMisconfigured);
     });
 
     // Callback error / success query params padho aur URL saaf karo, taaki
@@ -67,17 +75,38 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
       setError('Email aur password dono daalein.');
       return;
     }
+    // 2FA on hai toh authenticator code (ya recovery code) zaroori hai.
+    if (totpEnabled && !useRecovery && !/^\d{6}$/.test(totp.trim())) {
+      setError('Authenticator app ka 6-digit code daalein.');
+      return;
+    }
+    if (totpEnabled && useRecovery && !recoveryCode.trim()) {
+      setError('Emergency recovery code daalein.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
-      const res = await apiLogin(email.trim(), password, remember);
+      const res = await apiLogin(
+        email.trim(),
+        password,
+        remember,
+        totpEnabled ? (useRecovery ? { recoveryCode } : { totp }) : {},
+      );
       if (res.success && res.data?.csrfToken) {
         // Session HttpOnly cookie me hai; yahan sirf non-sensitive email hint
         // aur CSRF token (API helper ke memory me) set hota hai.
         setAdminSession(res.data.email);
         onSuccess();
       } else {
-        setError(res.error ?? 'Login failed. Email/password check karein.');
+        // Config fetch fail hua ho tab bhi server batata hai ki 2FA chahiye —
+        // tab code field turant dikha do.
+        if (res.totpRequired) {
+          setTotpEnabled(true);
+          setError(res.error ?? 'Authenticator app ka 6-digit code daalein.');
+        } else {
+          setError(res.error ?? 'Login failed. Email/password check karein.');
+        }
       }
     } catch {
       setError('Server se connect nahi ho paya. Internet/server check karein.');
@@ -164,6 +193,64 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
               </div>
             </div>
 
+            {totpMisconfigured && (
+              <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 leading-relaxed">
+                Two-factor authentication server par galat set hai. Owner ko <code className="font-mono text-xs">ADMIN_TOTP_SECRET</code> check karna hoga; tab tak email/password login try karein.
+              </div>
+            )}
+
+            {totpEnabled && (
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                    {useRecovery ? 'Recovery code' : 'Authenticator code'}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => { setUseRecovery(v => !v); setError(''); }}
+                    className="text-[11px] font-bold text-primary hover:underline shrink-0"
+                  >
+                    {useRecovery ? 'Code use karein' : 'Recovery code'}
+                  </button>
+                </div>
+                {useRecovery ? (
+                  <div className="relative">
+                    <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <input
+                      type="text"
+                      autoComplete="one-time-code"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      value={recoveryCode}
+                      onChange={e => setRecoveryCode(e.target.value)}
+                      onKeyDown={e => { if (e.key === 'Enter') handleSubmit(); }}
+                      placeholder="emergency recovery code"
+                      className="w-full border-2 border-primary/30 focus:border-primary rounded-xl pl-10 pr-4 py-3.5 sm:py-3 text-base sm:text-sm text-black bg-white outline-none"
+                    />
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={totp}
+                      onChange={e => setTotp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      onKeyDown={e => { if (e.key === 'Enter') handleSubmit(); }}
+                      placeholder="123456"
+                      className="w-full border-2 border-primary/30 focus:border-primary rounded-xl pl-10 pr-4 py-3.5 sm:py-3 text-base sm:text-sm tracking-[0.4em] font-mono text-black bg-white outline-none"
+                    />
+                  </div>
+                )}
+                <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+                  Google Authenticator / Authy me dikhne wala {useRecovery ? 'emergency code' : '6-digit code'}.
+                </p>
+              </div>
+            )}
+
             <div>
               <label className="flex items-start gap-3 cursor-pointer select-none">
                 <input
@@ -192,7 +279,12 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
 
             <p className="text-xs text-muted-foreground text-center leading-relaxed inline-flex items-center justify-center gap-1.5 w-full">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              Sirf school owner ke liye. GitHub ya email/password se login karein.
+              Sirf school owner ke liye.{' '}
+              {githubEnabled
+                ? 'GitHub ya email/password se login karein.'
+                : totpEnabled
+                  ? 'Email/password + authenticator code se login karein.'
+                  : 'Email/password se login karein.'}
             </p>
 
             <Link

@@ -126,24 +126,21 @@ export async function apiGet<T>(path: string): Promise<T> {
 }
 
 /**
- * Admin GET. `legacyKey` sirf backward-compatible scripts ke liye hai —
- * website ise kabhi nahi bhejti, isliye secret browser storage me nahi jaata.
+ * Admin GET — authorization sirf HttpOnly session cookie se hoti hai.
+ * Browser me koi admin secret/passcode store nahi hota.
  */
-export async function apiGetAdmin<T>(path: string, legacyKey?: string): Promise<T> {
-  const headers: Record<string, string> = legacyKey ? { 'x-admin-key': legacyKey } : {};
-  return request<T>(`${API_BASE_URL}/api${path}`, { method: 'GET', headers });
+export async function apiGetAdmin<T>(path: string): Promise<T> {
+  return request<T>(`${API_BASE_URL}/api${path}`, { method: 'GET' });
 }
 
 export async function apiSend<T>(
   method: 'PUT' | 'POST' | 'DELETE',
   path: string,
   body: unknown,
-  legacyKey?: string,
 ): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...authHeaders(),
-    ...(legacyKey ? { 'x-admin-key': legacyKey } : {}),
   };
   return request<T>(`${API_BASE_URL}/api${path}`, {
     method,
@@ -164,16 +161,26 @@ export async function apiAdminStatus(): Promise<AdminSessionInfo> {
   return res?.data ?? { email: '' };
 }
 
-export type AdminPublicConfig = { githubEnabled: boolean };
+export type AdminPublicConfig = {
+  githubEnabled: boolean;
+  /** Server par ADMIN_TOTP_SECRET set hai — login me authenticator code chahiye. */
+  totpEnabled: boolean;
+  /** Secret set hai par valid base32 nahi — 2FA fail-closed rehta hai. */
+  totpMisconfigured: boolean;
+};
 
-/** Public admin config — GitHub login button dikhana hai ya nahi. */
+/** Public admin config — GitHub button / 2FA field dikhana hai ya nahi. */
 export async function apiAdminConfig(): Promise<AdminPublicConfig> {
   try {
-    const res = await apiGet<{ success?: boolean; data?: AdminPublicConfig }>('/admin/config');
-    return { githubEnabled: Boolean(res?.data?.githubEnabled) };
+    const res = await apiGet<{ success?: boolean; data?: Partial<AdminPublicConfig> }>('/admin/config');
+    return {
+      githubEnabled: Boolean(res?.data?.githubEnabled),
+      totpEnabled: Boolean(res?.data?.totpEnabled),
+      totpMisconfigured: Boolean(res?.data?.totpMisconfigured),
+    };
   } catch {
     // Config fail ho toh email/password login hamesha available rahe.
-    return { githubEnabled: false };
+    return { githubEnabled: false, totpEnabled: false, totpMisconfigured: false };
   }
 }
 
@@ -195,25 +202,47 @@ export async function apiDbHealth(): Promise<boolean> {
   }
 }
 
+/** Optional second factor: authenticator app ka 6-digit code ya emergency recovery code. */
+export type LoginSecondFactor = { totp?: string; recoveryCode?: string };
+
 export async function apiLogin(
   email: string,
   password: string,
   remember = false,
-): Promise<{ success: boolean; data?: AdminSessionInfo; error?: string; status?: number }> {
+  secondFactor: LoginSecondFactor = {},
+): Promise<{
+  success: boolean;
+  data?: AdminSessionInfo;
+  error?: string;
+  status?: number;
+  /** Server ne 2FA code maanga (missing/galat tha). */
+  totpRequired?: boolean;
+}> {
   try {
-    const json = await request<{ success: boolean; data?: AdminSessionInfo; error?: string }>(
-      `${API_BASE_URL}/api/admin/login`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, remember }),
-      },
-    );
+    const body: Record<string, unknown> = { email, password, remember };
+    if (secondFactor.totp?.trim()) body.totp = secondFactor.totp.trim();
+    if (secondFactor.recoveryCode?.trim()) body.recoveryCode = secondFactor.recoveryCode.trim();
+
+    const json = await request<{
+      success: boolean;
+      data?: AdminSessionInfo;
+      error?: string;
+      totpRequired?: boolean;
+    }>(`${API_BASE_URL}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
     if (json?.success && json.data?.csrfToken) setCsrfToken(json.data.csrfToken);
     return json;
   } catch (err) {
-    const apiErr = err as ApiError;
-    return { success: false, error: apiErr?.error ?? 'Login failed', status: apiErr?.status };
+    const apiErr = err as ApiError & { totpRequired?: boolean };
+    return {
+      success: false,
+      error: apiErr?.error ?? 'Login failed',
+      status: apiErr?.status,
+      totpRequired: Boolean(apiErr?.totpRequired),
+    };
   }
 }
 

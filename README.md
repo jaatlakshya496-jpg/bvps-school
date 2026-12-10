@@ -72,9 +72,13 @@ Admin portal: `/admin` (private — login required). Email/password configured v
 | `DATABASE_URL` | Postgres (from Render DB) | `postgres://…` |
 | `ADMIN_EMAIL` | admin login email | owner Gmail |
 | `ADMIN_PASSWORD` | admin login password | strong password |
-| `ADMIN_SECRET` | admin passcode / legacy key | strong secret |
-| `ADMIN_SESSION_SECRET` | session signing secret | strong secret (preferred) |
-| `ALLOW_LEGACY_ADMIN_KEY` | legacy `x-admin-key` on/off | `true` only if needed |
+| `ADMIN_SECRET` | fee editor passcode (HttpOnly session deta hai) | strong secret |
+| `ADMIN_SESSION_SECRET` | session signing secret | 32+ random chars (required for admin login) |
+| `ADMIN_TOTP_SECRET` | optional 2FA (authenticator app) | base32 secret |
+| `ADMIN_TOTP_RECOVERY_CODE` | optional 2FA emergency code | 12+ random chars |
+| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | owner-only GitHub login | OAuth App |
+| `ADMIN_GITHUB_LOGINS` | allowed GitHub usernames | owner username |
+| `PUBLIC_SITE_ORIGIN` | OAuth redirect origin | `https://bvps-school.vercel.app` |
 | `CORS_ORIGINS` | allowed origins (comma list) | `https://bvps-school.vercel.app` |
 | `NOTIFY_EMAIL` | owner email (notify) | owner Gmail |
 | `NOTIFY_WHATSAPP` | owner WhatsApp (callmebot) | `+91…` |

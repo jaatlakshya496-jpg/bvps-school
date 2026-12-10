@@ -3,7 +3,7 @@ import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Link } from 'wouter';
 import { IndianRupee, CheckCircle2, Phone, ArrowLeft, Info, BookOpen, FlaskConical, TrendingUp, Palette, ChevronDown, Copy, Check, QrCode, Smartphone, Lock, X, Save, RotateCcw, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import QRCode from 'react-qr-code';
-import { apiGet, apiGetAdmin, apiSend, extractApiError } from '@/lib/api';
+import { apiAdminStatus, apiGet, apiGetAdmin, apiSend, apiUnlockPasscode, extractApiError, isAuthError } from '@/lib/api';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
 import heroImg from '@assets/bal-vikas-public-school-kalayat-kaithal-schools-3t6w6qk_1784611430223.webp';
@@ -37,7 +37,8 @@ const DEFAULT_FEES: FeeConfig = {
   ],
 };
 
-const ADMIN_KEY_STORAGE = 'bvps_admin_key';
+// Purane (insecure) localStorage keys — sirf cleanup ke liye.
+const LEGACY_ADMIN_KEYS = ['bvps_admin_key', 'bvps_admin_token'];
 
 const classGroupMeta: Record<string, { color: string; badge: string }> = {
   Primary:   { color: 'bg-blue-50',   badge: 'bg-blue-100 text-blue-700' },
@@ -176,19 +177,34 @@ export default function FeeStructure() {
   const [payTab, setPayTab]                 = useState<'qr' | 'apps'>('qr');
 
   // ── Admin edit state ──
-  const [adminOpen, setAdminOpen]   = useState(false);
-  const [adminKey, setAdminKey]     = useState<string>(() => localStorage.getItem(ADMIN_KEY_STORAGE) ?? '');
+  const [adminOpen, setAdminOpen] = useState(false);
+  // Unlock hone ka proof ab sirf HttpOnly session cookie hai; browser me koi
+  // passcode/secret store nahi hota (purana `bvps_admin_key` insecure tha).
+  const [unlocked, setUnlocked]   = useState(false);
   const [passInput, setPassInput]   = useState('');
   const [authError, setAuthError]   = useState('');
   const [checking, setChecking]     = useState(false);
   const [draft, setDraft]           = useState<FeeConfig>(DEFAULT_FEES);
   const [saving, setSaving]         = useState(false);
   const [saveMsg, setSaveMsg]       = useState('');
-  const unlocked = Boolean(adminKey);
   const isOwner = unlocked;
 
   const tapTimer = useRef<number | null>(null);
   const tapCount = useRef(0);
+
+  // Purani insecure keys (plaintext passcode) browser se hata do.
+  useEffect(() => {
+    try { LEGACY_ADMIN_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* ignore */ }
+  }, []);
+
+  // Pehle se valid session (admin portal login ya pehle ka passcode unlock)?
+  useEffect(() => {
+    let active = true;
+    apiAdminStatus()
+      .then(info => { if (active && info?.email) setUnlocked(true); })
+      .catch(() => { /* logged out — passcode maange */ });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -251,15 +267,18 @@ export default function FeeStructure() {
     setAuthError('');
     setDraft(fees);
     setAdminOpen(true);
-    if (adminKey) {
+    if (unlocked) {
       try {
-        const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin', adminKey);
+        const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin');
         if (res?.data) {
           const normalized = normalize(res.data);
           setDraft(normalized);
           setFees(normalized);
         }
-      } catch { /* keep current values */ }
+      } catch (err) {
+        // Session expire ho gayi — passcode dobara maango.
+        if (isAuthError(err)) setUnlocked(false);
+      }
     }
   }
 
@@ -269,20 +288,28 @@ export default function FeeStructure() {
     setChecking(true);
     setAuthError('');
     try {
-      const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin', key);
-      if (res?.data) {
-        const normalized = normalize(res.data);
-        setAdminKey(key);
-        localStorage.setItem(ADMIN_KEY_STORAGE, key);
-        setDraft(normalized);
-        setFees(normalized);
-        setPassInput('');
+      // Passcode server verify karta hai aur HttpOnly session cookie deta hai.
+      const unlock = await apiUnlockPasscode(key);
+      if (!unlock.success) {
+        if (unlock.status === 500) setAuthError('Passcode server par set nahi hai (ADMIN_SECRET).');
+        else if (unlock.status === 401) setAuthError('Galat passcode. Dobara koshish karein.');
+        else setAuthError(unlock.error ?? 'Passcode verify nahi ho paya.');
+        return;
+      }
+      setUnlocked(true);
+      setPassInput('');
+      try {
+        const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin');
+        if (res?.data) {
+          const normalized = normalize(res.data);
+          setDraft(normalized);
+          setFees(normalized);
+        }
+      } catch {
+        // Unlock ho gaya, latest values load nahi hui — current values rakho.
       }
     } catch (err) {
-      const msg = extractApiError(err).toLowerCase();
-      if (msg.includes('not configured')) setAuthError('Admin passcode server par set nahi hai (ADMIN_SECRET).');
-      else if (msg.includes('forbidden') || msg.includes('invalid passcode')) setAuthError('Galat passcode. Dobara koshish karein.');
-      else setAuthError(extractApiError(err));
+      setAuthError(extractApiError(err));
     } finally {
       setChecking(false);
     }
@@ -292,7 +319,8 @@ export default function FeeStructure() {
     setSaving(true);
     setSaveMsg('');
     try {
-      const res = await apiSend<{ success: boolean; data: FeeConfig; message?: string }>('PUT', '/fees/admin', draft, adminKey);
+      // CSRF token apiUnlockPasscode ne memory me set kar diya hai.
+      const res = await apiSend<{ success: boolean; data: FeeConfig; message?: string }>('PUT', '/fees/admin', draft);
       if (res?.data) {
         const normalized = normalize(res.data);
         setFees(normalized);
@@ -300,10 +328,8 @@ export default function FeeStructure() {
       }
       setSaveMsg('Fees save ho gayi ✅');
     } catch (err) {
-      const msg = extractApiError(err).toLowerCase();
-      if (msg.includes('forbidden') || msg.includes('unauthorized')) {
-        setAdminKey('');
-        localStorage.removeItem(ADMIN_KEY_STORAGE);
+      if (isAuthError(err)) {
+        setUnlocked(false);
         setSaveMsg('Session expire ho gaya — dobara passcode daalein.');
       } else {
         setSaveMsg(extractApiError(err));

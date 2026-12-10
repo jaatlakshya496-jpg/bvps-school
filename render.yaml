@@ -25,6 +25,11 @@ services:
         sync: false
       - key: ADMIN_SESSION_SECRET
         sync: false
+      # Optional TOTP 2FA (owner). Set na ho toh login email/password se chalta hai.
+      - key: ADMIN_TOTP_SECRET
+        sync: false
+      - key: ADMIN_TOTP_RECOVERY_CODE
+        sync: false
       # Owner-only GitHub login (optional). GitHub OAuth App callback URL:
       # https://bvps-school.vercel.app/api/admin/github/callback
       # ADMIN_GITHUB_LOGINS = comma-separated GitHub usernames.
