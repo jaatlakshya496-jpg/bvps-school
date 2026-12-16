@@ -3,7 +3,6 @@ import { Link, useLocation } from 'wouter';
 import { MapPin, Phone, Mail, Clock, GraduationCap, Info } from 'lucide-react';
 import schoolLogo from '/school-logo.png';
 import { useSiteContent } from '@/lib/site-content';
-import { apiAdminStatus, isAuthError } from '@/lib/api';
 
 const ADMIN_TAPS_NEEDED = 5;
 
@@ -11,26 +10,7 @@ export function Footer() {
   const [, navigate] = useLocation();
   const { get } = useSiteContent();
   const [logoTaps, setLogoTaps] = useState(0);
-  const [isAdmin, setIsAdmin] = useState(false);
   const resetTimer = useRef<number | null>(null);
-
-  // Admin link tabhi dikhayein jab server current HttpOnly session verify kare.
-  // localStorage hint ko authorization ya visibility ka proof nahi maana jaata.
-  useEffect(() => {
-    let active = true;
-    apiAdminStatus()
-      .then(info => {
-        if (active) setIsAdmin(Boolean(info.email));
-      })
-      .catch(err => {
-        if (!active) return;
-        setIsAdmin(false);
-        if (!isAuthError(err)) {
-          console.error('Admin session could not be verified for the footer link.', err);
-        }
-      });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     if (logoTaps === 0) return;
@@ -90,7 +70,7 @@ export function Footer() {
                 { name: 'Contact Us', path: '/contact' },
                 { name: "Principal's Desk & Message", path: '/principal-message' },
                 { name: 'Write to Principal', path: '/principal-message#message-form' },
-                ...(isAdmin ? [{ name: '🔒 Admin Portal', path: '/admin' }] : []),
+                { name: '🔒 Admin Portal', path: '/admin' },
                 { name: 'Admission Form', path: '/application' },
                 { name: 'Feedback', path: '/feedback' },
               ].map((link) => (
