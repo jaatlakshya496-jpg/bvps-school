@@ -85,7 +85,7 @@ function readEnvValue(key) {
 }
 
 const API_BASE = (
-  readEnvValue("VITE_API_BASE_URL") || "https://school-website-jxxh.onrender.com"
+  readEnvValue("VITE_API_BASE_URL") || "https://bvps-school-1.onrender.com"
 ).replace(/\/+$/, "");
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

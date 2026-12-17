@@ -3,22 +3,7 @@ import { Link } from 'wouter';
 import { GraduationCap, Lock, Mail, Loader2, ArrowLeft, Github, ShieldCheck, KeyRound } from 'lucide-react';
 import { adminGithubLoginUrl, apiAdminConfig, apiLogin } from '@/lib/api';
 import { setAdminSession } from '@/lib/admin-store';
-
-/**
- * GitHub OAuth callback error codes -> friendly Hinglish messages.
- * Backend `?github_error=<code>` ke saath `/admin` par redirect karta hai.
- */
-const GITHUB_ERRORS: Record<string, string> = {
-  github_not_configured: 'GitHub login abhi server par set nahi hai. Email/password se login karein.',
-  github_allowlist_missing: 'GitHub login ke liye koi owner account allow nahi hai. Email/password use karein.',
-  not_owner: 'Yeh GitHub account owner ke roop me registered nahi hai. Sirf school owner ka account allowed hai.',
-  state_mismatch: 'GitHub login verify nahi ho paya (security check). Dobara koshish karein.',
-  missing_code: 'GitHub ne login complete nahi kiya. Dobara koshish karein.',
-  token_exchange_failed: 'GitHub se connection fail ho gaya. Thodi der baad dobara koshish karein.',
-  github_user_failed: 'GitHub profile read nahi ho payi. Dobara koshish karein.',
-  session_failed: 'Login session ban nahi paya. Server configuration check karein.',
-  oauth_failed: 'GitHub login me technical dikkat aayi. Email/password se login karein.',
-};
+import { githubErrorMessage } from '@/lib/admin-oauth-errors';
 
 export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void; initialError?: string }) {
   const [email, setEmail] = useState('');
@@ -44,21 +29,11 @@ export function AdminLogin({ onSuccess, initialError }: { onSuccess: () => void;
       setTotpMisconfigured(config.totpMisconfigured);
     });
 
-    // Callback error / success query params padho aur URL saaf karo, taaki
-    // refresh par purana message dobara na aaye.
     const params = new URLSearchParams(window.location.search);
     const githubError = params.get('github_error');
-    const githubOk = params.get('github');
-
     if (githubError) {
-      setError(GITHUB_ERRORS[githubError] ?? 'GitHub login fail ho gaya. Email/password se koshish karein.');
-    } else if (githubOk === 'ok') {
-      setError('');
-    }
-
-    if (githubError || githubOk) {
+      setError(githubErrorMessage(githubError));
       params.delete('github_error');
-      params.delete('github');
       const qs = params.toString();
       window.history.replaceState(
         null,

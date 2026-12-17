@@ -4,9 +4,7 @@
 User-agent: *
 Allow: /
 
-# Admin portal bilkul private hai — index na ho, crawl na ho.
-Disallow: /admin
-Disallow: /admin/
+# Sirf public pages crawl karein.
 
 # Backend API par koi public crawl karne ki zaroorat nahi.
 Disallow: /api/

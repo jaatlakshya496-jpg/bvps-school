@@ -9,8 +9,10 @@ let db: any;
 let pool: any;
 
 try {
-  if (process.env.DATABASE_URL) {
-    const connectionString = process.env.DATABASE_URL;
+  // Render me `DATABASE_URL` set hota hai; `SUPABASE_DB_URL` optional alias hai
+  // taaki Supabase dashboard se copy kiya URL seedha use ho sake.
+  const connectionString = process.env.DATABASE_URL || process.env.SUPABASE_DB_URL;
+  if (connectionString) {
     // Supabase/managed Postgres par TLS chahiye (DATABASE_SSL=true ya host me
     // "supabase"); local non-SSL setups pehle jaise hi chalte rahenge.
     const ssl = resolveSsl(connectionString, process.env.DATABASE_SSL);
@@ -18,6 +20,11 @@ try {
       connectionString,
       ...(ssl ? { ssl } : {}),
       max: 10,
+      // Long-lived Render process ke idle connections ko network/NAT silently
+      // drop karne se bachao (Supabase pooler par frequent "Connection
+      // terminated unexpectedly" error ka common fix).
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10_000,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
       statement_timeout: 20_000,
@@ -33,7 +40,7 @@ try {
   }
 } catch {
   const message =
-    "Database not configured: DATABASE_URL is missing. Set it in environment variables (Render) or lib/db/.env.";
+    "Database not configured: DATABASE_URL (ya SUPABASE_DB_URL) is missing. Set it in environment variables (Render) or lib/db/.env.";
   console.warn("[@workspace/db] " + message);
   const failChain: any = () => {
     throw new Error(message);

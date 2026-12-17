@@ -41,7 +41,7 @@ function findMigrationsFolder(): string | null {
 }
 
 async function runMigrations() {
-  if (!process.env.DATABASE_URL) {
+  if (!process.env.DATABASE_URL && !process.env.SUPABASE_DB_URL) {
     logger.warn("DATABASE_URL missing - skipping migrations");
     return;
   }
@@ -50,13 +50,23 @@ async function runMigrations() {
     logger.error("Database migrations folder not found; server will start without applying migrations");
     return;
   }
-  try {
-    await migrate(db, { migrationsFolder });
-    logger.info({ migrationsFolder }, "Database migrations applied");
-  } catch (err) {
-    // DB down ho toh server phir bhi start rahe (health endpoint ke liye), par
-    // error clearly log ho — warna pata nahi chalega ki schema purana hai.
-    logger.error({ err }, "Database migration failed");
+  // Supabase free project resume/network hiccup par pehla attempt fail ho
+  // sakta hai — 3 attempts (2s, 5s backoff) se transient failure handle hota hai.
+  // Har attempt fail hone par bhi server start rahega (health endpoint ke liye).
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await migrate(db, { migrationsFolder });
+      logger.info({ migrationsFolder, attempt }, "Database migrations applied");
+      return;
+    } catch (err) {
+      if (attempt === 3) {
+        logger.error({ err, attempt }, "Database migration failed after retries");
+        return;
+      }
+      const delayMs = attempt === 1 ? 2_000 : 5_000;
+      logger.warn({ err, attempt, delayMs }, "Database migration failed; retrying");
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
   }
 }
 

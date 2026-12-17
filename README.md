@@ -22,13 +22,14 @@ Bal Vikas Public School, Railway Road, Kalayat, Kaithal, Haryana — a co-educat
 - [Blog](https://bvps-school.vercel.app/blog) — School news & updates
 - [Contact](https://bvps-school.vercel.app/contact) — Map, phone, email
 - [Principal Message](https://bvps-school.vercel.app/principal-message) — Write to Principal
+- [Privacy Policy](https://bvps-school.vercel.app/privacy-policy) — Data & privacy practices
 
 ## Tech Stack
 - Frontend: React + TypeScript + Vite + Tailwind CSS
-- Backend: Express (Node.js) — API for forms, chat, fees, blog, content
-- DB: PostgreSQL + Drizzle ORM
-- Hosting: Vercel (frontend), Render (API + DB)
-- AI: Groq (chatbot, GPT OSS 20B)
+- Backend: Express (Node.js) — API for forms, fees, blog, content
+- DB: Supabase PostgreSQL + Drizzle ORM (SSL via `lib/db/src/ssl.ts`)
+- Hosting: Vercel (frontend + `/api/*` proxy), Render (API)
+- Voice assistant: browser Web Speech API + built-in school knowledge base (no external AI API)
 
 ## Public Assets
 | Image | Path | Purpose |
@@ -48,7 +49,11 @@ All public images: see `artifacts/bvps-website/public/` folder.
 - WhatsApp: CallMeBot (if configured) → `+91 9671772205`
 
 ## Admin
-Admin portal: `/admin` (private — login required). Email/password configured via Render env vars.
+- Production me admin portal **sirf owner GitHub login** se khulta hai. `/admin` aur `/admin/*` bina valid `__Host-bvps_admin_session` cookie ke Vercel edge par **404** dete hain; site par kahin koi admin link/hint nahi hai.
+- Owner login start URL: `https://bvps-school.vercel.app/api/admin/github/start`
+- GitHub OAuth App callback URL: `https://bvps-school.vercel.app/api/admin/github/callback`
+- Render env: `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `ADMIN_GITHUB_LOGINS` (default `jaatlakshya496-jpg`), `ADMIN_SESSION_SECRET`, `PUBLIC_SITE_ORIGIN=https://bvps-school.vercel.app`.
+- Local/dev me email/password + optional TOTP 2FA (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_TOTP_SECRET`) fallback hai; `NODE_ENV=production` me email/password endpoints 404 dete hain.
 
 ## SEO
 - Per-route prerender + sitemap.xml + robots.txt
@@ -59,7 +64,7 @@ Admin portal: `/admin` (private — login required). Email/password configured v
 
 ## Architecture
 - Monorepo: `artifacts/api-server` (Express + TS API), `artifacts/bvps-website` (Vite + React + Tailwind), `lib/db` (Drizzle + Postgres), `lib/api-zod` (zod schemas).
-- Frontend calls backend via `/api/*`; Vercel rewrites them to the Render API.
+- Frontend calls backend via `/api/*`; Vercel rewrites them to the Render API. `/admin` and `/admin/*` rewrites are conditional on the admin session cookie, isliye bina session ke Vercel 404 deta hai.
 - DB schema/migrations: `lib/db/drizzle`.
 
 ## Environment Variables
@@ -69,23 +74,24 @@ Admin portal: `/admin` (private — login required). Email/password configured v
 |---|---|---|
 | `NODE_ENV` | production | `production` |
 | `PORT` | listen port | `10000` |
-| `DATABASE_URL` | Postgres (from Render DB) | `postgres://…` |
-| `ADMIN_EMAIL` | admin login email | owner Gmail |
-| `ADMIN_PASSWORD` | admin login password | strong password |
-| `ADMIN_SECRET` | fee editor passcode (HttpOnly session deta hai) | strong secret |
+| `DATABASE_URL` | Supabase Postgres connection string | `postgres://…` (private) |
+| `SUPABASE_DB_URL` | optional alias (agar `DATABASE_URL` set na ho) | `postgres://…` (private) |
+| `DATABASE_SSL` | TLS on/off (`supabase` host par auto-on) | `true` in production |
 | `ADMIN_SESSION_SECRET` | session signing secret | 32+ random chars (required for admin login) |
-| `ADMIN_TOTP_SECRET` | optional 2FA (authenticator app) | base32 secret |
-| `ADMIN_TOTP_RECOVERY_CODE` | optional 2FA emergency code | 12+ random chars |
-| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | owner-only GitHub login | OAuth App |
-| `ADMIN_GITHUB_LOGINS` | allowed GitHub usernames | owner username |
+| `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | owner-only GitHub login (production admin) | GitHub OAuth App |
+| `ADMIN_GITHUB_LOGINS` | allowed GitHub usernames | `jaatlakshya496-jpg` (default) |
 | `PUBLIC_SITE_ORIGIN` | OAuth redirect origin | `https://bvps-school.vercel.app` |
+| `GITHUB_OAUTH_CALLBACK_URL` | optional callback override | default `PUBLIC_SITE_ORIGIN + /api/admin/github/callback` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | dev/local email+password fallback only (prod me 404) | private |
+| `ADMIN_SECRET` | dev fee passcode unlock only (prod me 404) | private |
+| `ADMIN_TOTP_SECRET` | optional 2FA for dev/local login | base32 secret |
+| `ADMIN_TOTP_RECOVERY_CODE` | optional 2FA emergency code | 12+ random chars |
 | `CORS_ORIGINS` | allowed origins (comma list) | `https://bvps-school.vercel.app` |
 | `NOTIFY_EMAIL` | owner email (notify) | owner Gmail |
 | `NOTIFY_WHATSAPP` | owner WhatsApp (callmebot) | `+91…` |
-| `RESEND_API_KEY` | email fallback | key |
+| `RESEND_API_KEY` | email (primary) | key |
 | `CALLMEBOT_APIKEY` | WhatsApp alerts | key |
 | `SITE_ORIGIN` | public site origin | `https://bvps-school.vercel.app` |
-| `GROQ_API_KEY` | chatbot | key |
 | `GMAIL_USER` / `GMAIL_APP_PASSWORD` | legacy notify | not used for primary now |
 
 ### Frontend (`artifacts/bvps-website` — Vercel build env)
@@ -105,7 +111,7 @@ npm run lint
 
 ## Deploy
 - Frontend: Vercel (`bvps-school`) — build `npm run build`, output `dist`, rewrites `/api/*` → Render.
-- Backend: Render (`bvps-api`) — build `npm install && npm run build --workspace=@workspace/api-server`, migrate, start `cd artifacts/api-server && node ./dist/index.mjs`.
+- Backend: Render (`bvps-api`) — build `npm install && npm run build --workspace=@workspace/api-server`, migrate (startup par retry ke saath bhi chalti hai), start `cd artifacts/api-server && node --enable-source-maps ./dist/index.mjs`.
 - Health: `https://bvps-school-1.onrender.com/health` (cron/uptime monitor ke liye).
 
 ## Contact

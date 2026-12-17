@@ -5,8 +5,16 @@
   "installCommand": "npm install",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://bvps-school-1.onrender.com/api/:path*" },
-    { "source": "/admin", "destination": "/" },
-    { "source": "/admin/:path*", "destination": "/" },
+    {
+      "source": "/admin",
+      "has": [{ "type": "cookie", "key": "__Host-bvps_admin_session" }],
+      "destination": "/"
+    },
+    {
+      "source": "/admin/:path*",
+      "has": [{ "type": "cookie", "key": "__Host-bvps_admin_session" }],
+      "destination": "/"
+    },
     { "source": "/blog/:slug", "destination": "/" }
   ],
   "headers": [

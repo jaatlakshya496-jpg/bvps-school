@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Link } from 'wouter';
 import { IndianRupee, CheckCircle2, Phone, ArrowLeft, Info, BookOpen, FlaskConical, TrendingUp, Palette, ChevronDown, Copy, Check, QrCode, Smartphone, Lock, X, Save, RotateCcw, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import QRCode from 'react-qr-code';
-import { apiAdminStatus, apiGet, apiGetAdmin, apiSend, apiUnlockPasscode, extractApiError, isAuthError } from '@/lib/api';
+import { apiAdminStatus, apiGet, apiGetAdmin, apiSend, extractApiError, isAuthError } from '@/lib/api';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
 import heroImg from '@assets/bal-vikas-public-school-kalayat-kaithal-schools-3t6w6qk_1784611430223.webp';
@@ -176,33 +176,27 @@ export default function FeeStructure() {
   const [copied, setCopied]                 = useState(false);
   const [payTab, setPayTab]                 = useState<'qr' | 'apps'>('qr');
 
-  // ── Admin edit state ──
+  // ── Owner-only fee edit state ──
+  // Access ka proof sirf server-side HttpOnly session cookie hai (owner GitHub
+  // login ke baad). Koi public button/shortcut/passcode gate nahi hai — session
+  // na ho toh edit controls render hi nahi hote.
   const [adminOpen, setAdminOpen] = useState(false);
-  // Unlock hone ka proof ab sirf HttpOnly session cookie hai; browser me koi
-  // passcode/secret store nahi hota (purana `bvps_admin_key` insecure tha).
-  const [unlocked, setUnlocked]   = useState(false);
-  const [passInput, setPassInput]   = useState('');
-  const [authError, setAuthError]   = useState('');
-  const [checking, setChecking]     = useState(false);
-  const [draft, setDraft]           = useState<FeeConfig>(DEFAULT_FEES);
-  const [saving, setSaving]         = useState(false);
-  const [saveMsg, setSaveMsg]       = useState('');
-  const isOwner = unlocked;
-
-  const tapTimer = useRef<number | null>(null);
-  const tapCount = useRef(0);
+  const [isOwner, setIsOwner]     = useState(false);
+  const [draft, setDraft]         = useState<FeeConfig>(DEFAULT_FEES);
+  const [saving, setSaving]       = useState(false);
+  const [saveMsg, setSaveMsg]     = useState('');
 
   // Purani insecure keys (plaintext passcode) browser se hata do.
   useEffect(() => {
     try { LEGACY_ADMIN_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* ignore */ }
   }, []);
 
-  // Pehle se valid session (admin portal login ya pehle ka passcode unlock)?
+  // Owner ka valid session hai? (GitHub login ke baad HttpOnly cookie)
   useEffect(() => {
     let active = true;
     apiAdminStatus()
-      .then(info => { if (active && info?.email) setUnlocked(true); })
-      .catch(() => { /* logged out — passcode maange */ });
+      .then(info => { if (active && info?.email) setIsOwner(true); })
+      .catch(() => { /* logged out — koi edit control nahi */ });
     return () => { active = false; };
   }, []);
 
@@ -223,26 +217,6 @@ export default function FeeStructure() {
     return () => { active = false; };
   }, [feesReloadKey]);
 
-  // Owner-only access: secret URL (?admin=1 or #admin) or 5 quick taps on the title
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('admin') || window.location.hash === '#admin') {
-      openAdmin();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function handleSecretTap() {
-    tapCount.current += 1;
-    if (tapTimer.current) window.clearTimeout(tapTimer.current);
-    if (tapCount.current >= 5) {
-      tapCount.current = 0;
-      openAdmin();
-      return;
-    }
-    tapTimer.current = window.setTimeout(() => { tapCount.current = 0; }, 1500);
-  }
-
   const admissionAmounts: Record<string, number> = {};
   fees.classes.forEach(c => { admissionAmounts[c.name] = c.admission; });
   fees.streams.forEach(s => {
@@ -261,65 +235,33 @@ export default function FeeStructure() {
     });
   }
 
-  // ── Admin handlers ──
+  // ── Owner-only handlers ──
   async function openAdmin() {
+    if (!isOwner) return;
     setSaveMsg('');
-    setAuthError('');
     setDraft(fees);
     setAdminOpen(true);
-    if (unlocked) {
-      try {
-        const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin');
-        if (res?.data) {
-          const normalized = normalize(res.data);
-          setDraft(normalized);
-          setFees(normalized);
-        }
-      } catch (err) {
-        // Session expire ho gayi — passcode dobara maango.
-        if (isAuthError(err)) setUnlocked(false);
-      }
-    }
-  }
-
-  async function tryUnlock() {
-    const key = passInput.trim();
-    if (!key) { setAuthError('Passcode daalein'); return; }
-    setChecking(true);
-    setAuthError('');
     try {
-      // Passcode server verify karta hai aur HttpOnly session cookie deta hai.
-      const unlock = await apiUnlockPasscode(key);
-      if (!unlock.success) {
-        if (unlock.status === 500) setAuthError('Passcode server par set nahi hai (ADMIN_SECRET).');
-        else if (unlock.status === 401) setAuthError('Galat passcode. Dobara koshish karein.');
-        else setAuthError(unlock.error ?? 'Passcode verify nahi ho paya.');
-        return;
-      }
-      setUnlocked(true);
-      setPassInput('');
-      try {
-        const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin');
-        if (res?.data) {
-          const normalized = normalize(res.data);
-          setDraft(normalized);
-          setFees(normalized);
-        }
-      } catch {
-        // Unlock ho gaya, latest values load nahi hui — current values rakho.
+      const res = await apiGetAdmin<{ success: boolean; data: FeeConfig }>('/fees/admin');
+      if (res?.data) {
+        const normalized = normalize(res.data);
+        setDraft(normalized);
+        setFees(normalized);
       }
     } catch (err) {
-      setAuthError(extractApiError(err));
-    } finally {
-      setChecking(false);
+      // Session expire ho gayi — edit controls chhupa do.
+      if (isAuthError(err)) {
+        setIsOwner(false);
+        setAdminOpen(false);
+      }
     }
   }
 
   async function saveFees() {
+    if (!isOwner) return;
     setSaving(true);
     setSaveMsg('');
     try {
-      // CSRF token apiUnlockPasscode ne memory me set kar diya hai.
       const res = await apiSend<{ success: boolean; data: FeeConfig; message?: string }>('PUT', '/fees/admin', draft);
       if (res?.data) {
         const normalized = normalize(res.data);
@@ -329,8 +271,8 @@ export default function FeeStructure() {
       setSaveMsg('Fees save ho gayi ✅');
     } catch (err) {
       if (isAuthError(err)) {
-        setUnlocked(false);
-        setSaveMsg('Session expire ho gaya — dobara passcode daalein.');
+        setIsOwner(false);
+        setAdminOpen(false);
       } else {
         setSaveMsg(extractApiError(err));
       }
@@ -355,20 +297,12 @@ export default function FeeStructure() {
 
       {/* ── Hero ── */}
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
-        {/* Upper-right Manage Fees — hamesha visible, edit ke liye passcode chahiye */}
-        <button
-          onClick={openAdmin}
-          className="absolute top-24 right-4 sm:top-24 sm:right-6 z-20 inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/30 bg-white/10 text-white hover:bg-white/20 text-xs sm:text-sm font-semibold px-3 py-2 sm:px-5 sm:py-2.5 transition-colors shadow-lg"
-          title="Manage Fees (admin passcode chahiye)"
-        >
-          <Lock className="w-3.5 h-3.5" /> Manage Fees
-        </button>
         <img src={heroImg} alt="Bal Vikas Public School campus building, Railway Road, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/30 to-primary/55" />
         <div className="container mx-auto text-center relative z-10">
           <ScrollReveal>
             <span className="text-secondary font-semibold uppercase tracking-widest text-sm">Admissions</span>
-            <h1 onClick={handleSecretTap} className="text-4xl md:text-5xl font-serif font-bold text-white mb-4 mt-2 select-none">{get('fee.hero.title', 'Fee Structure')}</h1>
+            <h1 className="text-4xl md:text-5xl font-serif font-bold text-white mb-4 mt-2">{get('fee.hero.title', 'Fee Structure')}</h1>
             <div className="w-24 h-1.5 bg-secondary mx-auto rounded-full" />
             <p className="mt-6 text-primary-foreground/80 text-lg max-w-2xl mx-auto">
               {get('fee.hero.subtitle', 'Complete, transparent fee details for Class 1 to 12 — Session 2026–27.')}
@@ -755,8 +689,8 @@ export default function FeeStructure() {
         </button>
       )}
 
-      {/* ── Admin Fee Manager Modal ── */}
-      {adminOpen && (
+      {/* ── Admin Fee Manager Modal (sirf valid owner session par) ── */}
+      {isOwner && adminOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setAdminOpen(false)}>
           <div
             className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col"
@@ -778,38 +712,8 @@ export default function FeeStructure() {
               </button>
             </div>
 
-            {!unlocked ? (
-              /* ── Passcode gate ── */
-              <div className="p-6 space-y-4">
-                <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/30 border border-border rounded-xl p-3">
-                  <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                  Sirf school admin fees change kar sakta hai. Admin passcode enter karein (Render par set <span className="font-mono">ADMIN_SECRET</span>).
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Admin Passcode</label>
-                  <input
-                    type="password"
-                    value={passInput}
-                    onChange={e => setPassInput(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') tryUnlock(); }}
-                    placeholder="Enter passcode"
-                    className="w-full border-2 border-primary/30 focus:border-primary rounded-xl px-4 py-3 text-black bg-white outline-none"
-                  />
-                </div>
-                {authError && <p className="text-sm text-red-600">{authError}</p>}
-                <button
-                  onClick={tryUnlock}
-                  disabled={checking}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white font-bold rounded-xl h-11 hover:bg-primary/90 disabled:opacity-60 transition-colors"
-                >
-                  {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-                  {checking ? 'Checking…' : 'Unlock'}
-                </button>
-              </div>
-            ) : (
-              /* ── Editor ── */
-              <>
-                <div className="p-6 space-y-8 overflow-y-auto">
+            {/* ── Editor ── */}
+            <div className="p-6 space-y-8 overflow-y-auto">
                   {/* Classes */}
                   <div>
                     <h4 className="text-sm font-bold text-black mb-1">Class 1 – 10</h4>
@@ -908,9 +812,7 @@ export default function FeeStructure() {
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     {saving ? 'Saving…' : 'Save Fees'}
                   </button>
-                </div>
-              </>
-            )}
+            </div>
           </div>
         </div>
       )}

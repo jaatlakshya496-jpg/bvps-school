@@ -5,8 +5,9 @@
  * padta tha — XSS ya shared computer par wo leak ho sakta tha. Ab session
  * HttpOnly cookie hai (JS se readable nahi), aur yahan sirf login kiya hua
  * email store hota hai:
- *  - Footer ko batane ke liye ki admin link dikhana hai ya nahi.
- *  - Admin portal header me email dikhane ke liye.
+ * Admin portal header me email dikhane ke liye aur legacy keys cleanup ke liye.
+ * (Public site par koi admin link/hint nahi dikhta — portal sirf owner ke
+ * GitHub-login session cookie ke saath khulta hai.)
  *
  * Email bhi sensitive nahi hai (owner khud jaanta hai), par logout par hata
  * di jaati hai. Asli authorization hamesha server par hoti hai.
@@ -22,11 +23,6 @@ export function getAdminEmail(): string {
   } catch {
     return '';
   }
-}
-
-/** Footer/admin UI hint — proof nahi, sirf UI convenience. */
-export function isAdminHint(): boolean {
-  return Boolean(getAdminEmail());
 }
 
 export function setAdminSession(email?: string) {

@@ -131,13 +131,6 @@ export const formLimiter = createRateLimiter({
   max: 10,
 });
 
-/** Chatbot: Groq cost aur abuse control. */
-export const chatLimiter = createRateLimiter({
-  name: "chat",
-  windowMs: 5 * 60_000,
-  max: 30,
-});
-
 /** Fee/session unlock attempts (passcode brute force). */
 export const passcodeLimiter = createRateLimiter({
   name: "admin-passcode",

@@ -1,13 +1,15 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { LanguageProvider } from '@/lib/language-context';
 import { SiteContentProvider } from '@/lib/site-content';
 import { HelmetProvider } from 'react-helmet-async';
+import { AlertCircle, X } from 'lucide-react';
 import NotFound from '@/pages/not-found';
+import { githubErrorMessage } from '@/lib/admin-oauth-errors';
 
-import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
+import { Route, Switch, Router as WouterRouter } from 'wouter';
 
 // Layout & Pages
 import { RootLayout } from '@/components/layout/RootLayout';
@@ -40,7 +42,10 @@ const PrivacyPolicy = lazy(() => import('@/pages/privacy-policy'));
 const Blog = lazy(() => import('@/pages/blog'));
 const BlogPostPage = lazy(() => import('@/pages/blog-post'));
 
-// Admin portal (website ki layout se alag, apna alag page)
+// Admin portal (website ki layout se alag, apna alag page). Sirf valid
+// HttpOnly session (GitHub login) ke saath Vercel rewrite se reachable hai;
+// warna server edge par 404 milta hai. Isliye ye chunk public visitors ke
+// liye preload nahi hota.
 const AdminPortal = lazy(() => import('@/pages/admin/AdminPortal'));
 
 
@@ -66,7 +71,6 @@ const ROUTE_LOADERS: (() => Promise<unknown>)[] = [
   () => import('@/pages/academics'),
   () => import('@/pages/blog'),
   () => import('@/pages/blog-post'),
-  () => import('@/pages/admin/AdminPortal'),
 ];
 
 function preloadRoutes() {
@@ -94,22 +98,46 @@ function RouteFallback() {
 }
 
 /**
- * Admin portal ka hidden entry: kisi bhi page par URL me `#admin` daalne se
- * /admin portal khul jata hai (mobile par bhi). `?admin=1` fee-structure page ka
- * apna shortcut hai, isliye yahan use nahi kiya.
+ * GitHub OAuth fail hone par backend `/?github_error=<code>` par redirect
+ * karta hai (kyunki `/admin` bina session ke 404 hai). Owner ko ek clean,
+ * dismissible notice dikhate hain aur URL saaf kar dete hain.
  */
-function AdminShortcut() {
-  const [location, navigate] = useLocation();
+function OAuthErrorNotice() {
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (location.startsWith('/fee-structure')) return; // wahan apna admin shortcut hai
-    if (window.location.hash !== '#admin') return;
-    // hash hata dete hain, warna baad me har navigation par portal dobara khulta
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    navigate('/admin', { replace: true });
-  }, [location, navigate]);
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('github_error');
+    if (!code) return;
+    setMessage(githubErrorMessage(code));
+    params.delete('github_error');
+    const qs = params.toString();
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash,
+    );
+  }, []);
 
-  return null;
+  if (!message) return null;
+
+  return (
+    <div
+      role="alert"
+      className="fixed bottom-4 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-start gap-2.5 rounded-2xl border border-red-200 bg-white px-4 py-3 text-sm text-red-800 shadow-2xl"
+    >
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+      <p className="flex-1 leading-relaxed">{message}</p>
+      <button
+        type="button"
+        onClick={() => setMessage('')}
+        aria-label="Dismiss notification"
+        className="rounded-full p-0.5 text-red-500 transition-colors hover:bg-red-50"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
 }
 
 function PublicRouter() {
@@ -170,7 +198,7 @@ function App() {
         <TooltipProvider>
           <HelmetProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-              <AdminShortcut />
+              <OAuthErrorNotice />
               {/* Site content (admin se editable text) — dono public website aur
                   admin portal iske andar hain, taaki overrides har jagah milen. */}
               <SiteContentProvider>

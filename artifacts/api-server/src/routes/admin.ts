@@ -48,11 +48,15 @@ const ADMIN_SECRET = process.env.ADMIN_SECRET;
  *  - PUBLIC_SITE_ORIGIN = https://bvps-school.vercel.app
  *  - GITHUB_OAUTH_CALLBACK_URL (optional; default PUBLIC_SITE_ORIGIN + path)
  *
- * Email/password login hamesha fallback ke roop me available rehta hai.
+ * Production me admin portal sirf GitHub OAuth se khulta hai (neeche email/password
+ * ke routes `NODE_ENV=production` par 404 dete hain). Local/dev me email/password
+ * fallback ke roop me available rehta hai.
  */
 const GITHUB_CLIENT_ID = process.env.GITHUB_OAUTH_CLIENT_ID;
 const GITHUB_CLIENT_SECRET = process.env.GITHUB_OAUTH_CLIENT_SECRET;
-const GITHUB_ALLOWED_LOGINS = (process.env.ADMIN_GITHUB_LOGINS ?? "")
+const GITHUB_ALLOWED_LOGINS = (
+  (process.env.ADMIN_GITHUB_LOGINS ?? "").trim() || "jaatlakshya496-jpg"
+)
   .split(",")
   .map((login) => login.trim().toLowerCase())
   .filter(Boolean);
@@ -74,8 +78,9 @@ function githubConfigError(): string | null {
 
 function githubErrorRedirect(res: Response, code: string) {
   res.clearCookie(GITHUB_STATE_COOKIE, { path: "/api/admin/github" });
-  // Query param frontend login page padhta hai aur friendly message dikhata hai.
-  res.redirect(302, `${PUBLIC_SITE_ORIGIN}/admin?github_error=${encodeURIComponent(code)}`);
+  // `/admin` bina session ke edge par 404 hai, isliye error home page par
+  // dikhata hai (wahan App ek temporary notice render karta hai).
+  res.redirect(302, `${PUBLIC_SITE_ORIGIN}/?github_error=${encodeURIComponent(code)}`);
 }
 
 const credentialSchema = z.object({
@@ -206,7 +211,8 @@ router.get("/github/start", loginIpLimiter, (_req: Request, res: Response) => {
 });
 
 // GitHub OAuth callback: code -> access token -> /user -> allowlist check.
-// Sirf `ADMIN_GITHUB_LOGINS` me listed username hi session paata hai.
+// Sirf owner GitHub account (`ADMIN_GITHUB_LOGINS`, default repo owner) hi
+// session paata hai. Owner login start URL: `/api/admin/github/start`.
 router.get("/github/callback", async (req: Request, res: Response) => {
   const configError = githubConfigError();
   if (configError) {
@@ -303,6 +309,12 @@ router.post(
   loginEmailLimiter,
   loginAccountLimiter,
   async (req: Request, res: Response) => {
+    // Production me admin sirf GitHub OAuth se khulta hai. Email/password
+    // endpoint dev/local ke liye hai — production me route 404 deta hai.
+    if (process.env.NODE_ENV === "production") {
+      res.status(404).json({ success: false, error: "Not found" });
+      return;
+    }
     if (!adminConfigured(res)) return;
 
     const parsed = credentialSchema.safeParse(req.body ?? {});
@@ -363,6 +375,12 @@ router.post(
 // rakhta tha; ab passcode sirf ek baar verify hota hai aur HttpOnly cookie
 // milti hai — browser me kabhi secret store nahi hota.
 router.post("/session", passcodeLimiter, (req: Request, res: Response) => {
+  // Legacy fee-page passcode unlock production me band hai — owner GitHub
+  // login se session paata hai. Dev me convenience ke liye rakha hai.
+  if (process.env.NODE_ENV === "production") {
+    res.status(404).json({ success: false, error: "Not found" });
+    return;
+  }
   if (!passcodeConfigured(res)) return;
 
   const secret = typeof req.body?.secret === "string" ? req.body.secret : "";

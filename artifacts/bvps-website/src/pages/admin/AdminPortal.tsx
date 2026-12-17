@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { apiAdminStatus, apiDbHealth, apiLogout, isAuthError, setCsrfToken } from '@/lib/api';
 import { getAdminEmail, clearAdminSession, setAdminSession } from '@/lib/admin-store';
+import NotFound from '@/pages/not-found';
 import { AdminLogin } from './AdminLogin';
 import { AdminDashboard } from './views/AdminDashboard';
 import { AdminBlog } from './views/AdminBlog';
@@ -78,20 +79,31 @@ export default function AdminPortal() {
         if (info.email) setAdminSession(info.email);
         setAuthenticated(true);
         setSessionError('');
+        // GitHub callback ke `?github=ok` ko URL se saaf karo.
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('github')) {
+          url.searchParams.delete('github');
+          window.history.replaceState(
+            null,
+            '',
+            url.pathname + (url.search || '') + url.hash,
+          );
+        }
       })
       .catch((err: any) => {
         if (!active) return;
         clearAdminSession();
         setCsrfToken('');
         setAuthenticated(false);
-        if (isAuthError(err)) {
-          setSessionError('');
-        } else if (err?.status === 500) {
-          setSessionError('Server par admin set nahi hai (ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_SECRET).');
-        } else if (err?.status === 0) {
-          setSessionError('Server se connect nahi ho paya. Internet/server check karein.');
+        if (import.meta.env.DEV) {
+          if (isAuthError(err)) {
+            setSessionError('');
+          } else if (err?.status === 500) {
+            setSessionError('Server par admin set nahi hai (ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_SECRET).');
+          } else if (err?.status === 0) {
+            setSessionError('Server se connect nahi ho paya. Internet/server check karein.');
+          }
         }
-        // DB/other server errors: login screen dikhao, lekin login try karne do.
       })
       .finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
@@ -103,7 +115,7 @@ export default function AdminPortal() {
     setAuthenticated(false);
     setEmail('');
     setSessionError('');
-    navigate('/admin');
+    navigate('/', { replace: true });
   }
 
   const onExpired = logout;
@@ -129,6 +141,11 @@ export default function AdminPortal() {
         </div>
       );
     }
+    // Production me admin portal sirf valid owner session (GitHub login) par
+    // khulta hai. Bina session koi bhi `/admin` hit kare toh real 404 page —
+    // Vercel edge bina session cookie ke pehle hi 404 deta hai, aur agar koi
+    // nakli cookie bheje toh server 401 par yahi NotFound dikhta hai.
+    if (!import.meta.env.DEV) return <NotFound />;
     return (
       <>
         {noindexHelmet}

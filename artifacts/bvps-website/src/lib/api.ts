@@ -246,25 +246,6 @@ export async function apiLogin(
   }
 }
 
-/** Fee-page passcode gate — ADMIN_SECRET ki jagah server session cookie milti hai. */
-export async function apiUnlockPasscode(secret: string): Promise<{ success: boolean; data?: AdminSessionInfo; error?: string; status?: number }> {
-  try {
-    const json = await request<{ success: boolean; data?: AdminSessionInfo; error?: string }>(
-      `${API_BASE_URL}/api/admin/session`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ secret }),
-      },
-    );
-    if (json?.success && json.data?.csrfToken) setCsrfToken(json.data.csrfToken);
-    return json;
-  } catch (err) {
-    const apiErr = err as ApiError;
-    return { success: false, error: apiErr?.error ?? 'Passcode verification failed', status: apiErr?.status };
-  }
-}
-
 export async function apiLogout(): Promise<void> {
   try {
     await request<{ success: boolean }>(`${API_BASE_URL}/api/admin/logout`, {

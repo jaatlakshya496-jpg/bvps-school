@@ -25,14 +25,18 @@ services:
         sync: false
       - key: ADMIN_SESSION_SECRET
         sync: false
-      # Optional TOTP 2FA (owner). Set na ho toh login email/password se chalta hai.
+      # Optional TOTP 2FA (sirf local/dev email+password login ke liye; production
+      # me admin portal GitHub OAuth se khulta hai).
       - key: ADMIN_TOTP_SECRET
         sync: false
       - key: ADMIN_TOTP_RECOVERY_CODE
         sync: false
-      # Owner-only GitHub login (optional). GitHub OAuth App callback URL:
+      # Owner-only GitHub login — production me admin portal sirf isi se khulta
+      # hai (email/password endpoints production me 404 dete hain).
+      # GitHub OAuth App callback URL:
       # https://bvps-school.vercel.app/api/admin/github/callback
-      # ADMIN_GITHUB_LOGINS = comma-separated GitHub usernames.
+      # ADMIN_GITHUB_LOGINS = comma-separated GitHub usernames (default owner:
+      # jaatlakshya496-jpg). Login start URL: /api/admin/github/start
       - key: GITHUB_OAUTH_CLIENT_ID
         sync: false
       - key: GITHUB_OAUTH_CLIENT_SECRET
@@ -57,8 +61,6 @@ services:
       - key: GMAIL_USER
         sync: false
       - key: GMAIL_APP_PASSWORD
-        sync: false
-      - key: GROQ_API_KEY
         sync: false
       - key: NOTIFY_EMAIL
         sync: false

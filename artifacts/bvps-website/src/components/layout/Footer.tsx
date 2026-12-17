@@ -1,32 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { MapPin, Phone, Mail, Clock, GraduationCap, Info } from 'lucide-react';
 import schoolLogo from '/school-logo.png';
 import { useSiteContent } from '@/lib/site-content';
 
-const ADMIN_TAPS_NEEDED = 5;
-
 export function Footer() {
-  const [, navigate] = useLocation();
   const { get } = useSiteContent();
-  const [logoTaps, setLogoTaps] = useState(0);
-  const resetTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (logoTaps === 0) return;
-    if (logoTaps >= ADMIN_TAPS_NEEDED) {
-      navigate('/admin');
-      setLogoTaps(0);
-      return;
-    }
-    if (resetTimer.current) window.clearTimeout(resetTimer.current);
-    resetTimer.current = window.setTimeout(() => {
-      setLogoTaps(0);
-    }, 1500);
-    return () => {
-      if (resetTimer.current) window.clearTimeout(resetTimer.current);
-    };
-  }, [logoTaps, navigate]);
 
   return (
     <footer aria-label="Site footer" className="bg-primary text-primary-foreground pt-16 pb-8 border-t-[8px] border-secondary">
@@ -70,7 +48,6 @@ export function Footer() {
                 { name: 'Contact Us', path: '/contact' },
                 { name: "Principal's Desk & Message", path: '/principal-message' },
                 { name: 'Write to Principal', path: '/principal-message#message-form' },
-                { name: '🔒 Admin Portal', path: '/admin' },
                 { name: 'Admission Form', path: '/application' },
                 { name: 'Feedback', path: '/feedback' },
               ].map((link) => (
@@ -159,15 +136,9 @@ export function Footer() {
         </div>
 
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
-          {/* Copyright line par hidden admin access: 5 tap. Website links se admin
-              portal public nahi dikhta, par mobile par owner usi se khol sakta hai. */}
-          <button
-            type="button"
-            onClick={() => setLogoTaps((count) => count + 1)}
-            className="text-primary-foreground/60 text-sm text-center md:text-left hover:text-secondary transition-colors"
-          >
+          <p className="text-primary-foreground/60 text-sm text-center md:text-left">
             © {new Date().getFullYear()} Bal Vikas Public School, Kalayat. All rights reserved.
-          </button>
+          </p>
           <p className="text-primary-foreground/60 text-sm text-center md:text-right">
             Affiliated to BSEH | Est. 2004 | School Code: 06050300920
             <span className="mx-2 text-primary-foreground/30">|</span>
