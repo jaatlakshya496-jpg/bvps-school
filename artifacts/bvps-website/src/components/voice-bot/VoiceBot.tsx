@@ -26,6 +26,7 @@ interface KnowledgeItem {
   keywords: string[];
   responseEn: string;
   responseHi: string;
+  priority?: number;
   actionLink?: {
     label: string;
     path: string;
@@ -36,90 +37,93 @@ interface KnowledgeItem {
 
 const KNOWLEDGE_BASE: KnowledgeItem[] = [
   {
-    keywords: ['admission', 'admissions', 'apply', 'form', 'enroll', 'daakhila', 'dakhila', 'pravesh', 'admission form', 'online form', 'dakhile'],
-    responseEn: "Admissions for Session 2026–27 are open for Classes 1 to 12 at Bal Vikas Public School, Kalayat! You can submit the online enquiry form or visit the school admission office between 9:00 AM and 2:00 PM.",
-    responseHi: "सत्र 2026-27 के लिए कक्षा 1 से 12वीं तक बाल विकास पब्लिक स्कूल, कलायत में प्रवेश खुले हैं! आप ऑनलाइन फॉर्म भर सकते हैं या सुबह 9:00 से दोपहर 2:00 बजे तक स्कूल आ सकते हैं।",
+    keywords: ['admission', 'admissions', 'apply', 'application', 'admission form', 'online form', 'enroll', 'enrol', 'daakhila', 'dakhila', 'pravesh', 'दाखिला', 'दाखिले', 'प्रवेश', 'एडमिशन', 'फॉर्म'],
+    responseEn: "You can submit an admission enquiry online for Classes 1–12. The school office can confirm current seat availability and the next steps; it is open Monday–Saturday, 9:00 AM–2:00 PM.",
+    responseHi: "कक्षा 1–12 में प्रवेश के लिए आप ऑनलाइन पूछताछ फॉर्म भर सकते हैं। सीटों की उपलब्धता और आगे की प्रक्रिया स्कूल कार्यालय से पक्की करें। कार्यालय सोमवार–शनिवार, सुबह 9 से दोपहर 2 बजे तक खुला है।",
     actionLink: { label: 'Online Admission Form', path: '/application' },
-    suggestedFollowUps: ['Fee Structure', 'Required Documents', 'Streams in 11th']
+    suggestedFollowUps: ['Required Documents', 'Fee Structure', 'Class 11–12 Streams']
   },
   {
-    keywords: ['fee', 'fees', 'cost', 'charge', 'amount', 'paisa', 'rupee', 'shulk', 'kharch', 'kitni fee hai', 'paise'],
-    responseEn: "Our fee structure is transparent & affordable: Classes 1-2: ₹3,000/yr | Classes 3-5: ₹3,500/yr | Classes 6-8: ₹4,500/yr | Classes 9-10: ₹5,500/yr | Classes 11-12 (Arts, Commerce, Non-Med): ₹7,000/yr. We also support online UPI payment.",
-    responseHi: "हमारी फीस बेहद किफायती है: कक्षा 1-2: ₹3,000/वर्ष | कक्षा 3-5: ₹3,500/वर्ष | कक्षा 6-8: ₹4,500/वर्ष | कक्षा 9-10: ₹5,500/वर्ष | कक्षा 11-12 (आर्ट्स, कॉमर्स, नॉन-मेडिकल): ₹7,000/वर्ष। ऑनलाइन UPI भुगतान भी उपलब्ध है।",
+    keywords: ['fee', 'fees', 'fee structure', 'tuition', 'cost', 'charge', 'amount', 'payment', 'pay fees', 'paisa', 'paise', 'rupee', 'shulk', 'kharch', 'फीस', 'शुल्क', 'पैसे', 'भुगतान', 'जमा'],
+    responseEn: "The fee page shows class- and stream-wise admission fees, monthly tuition, annual funds, and payment options. Its figures may be outdated, so please confirm the latest amount with the school office before paying.",
+    responseHi: "फीस पेज पर कक्षा और संकाय के अनुसार प्रवेश शुल्क, मासिक फीस, वार्षिक फंड और भुगतान के विकल्प दिए हैं। वहाँ की रकम पुरानी हो सकती है—भुगतान से पहले स्कूल कार्यालय से नवीनतम फीस ज़रूर पक्की करें।",
     actionLink: { label: 'View Fee Structure', path: '/fee-structure' },
-    suggestedFollowUps: ['Admission Process', 'School Timings', 'Streams in 11th']
+    suggestedFollowUps: ['Admission Process', 'Class 11–12 Fees', 'School Timings']
   },
   {
-    keywords: ['time', 'timing', 'timings', 'hours', 'samay', 'kab khulta hai', 'kab band hota hai', 'office hours', 'schedule', 'kitne baje'],
-    responseEn: "School timings are Monday to Saturday: 8:00 AM – 3:00 PM. Morning assembly starts sharp at 8:00 AM. Sunday is a holiday. Admission office is open Monday to Saturday, 9:00 AM – 2:00 PM.",
-    responseHi: "स्कूल का समय सोमवार से शनिवार: सुबह 8:00 बजे से दोपहर 3:00 बजे तक है। सुबह 8:00 बजे प्रार्थना सभा होती है। रविवार अवकाश रहता है। एडमिशन कार्यालय सुबह 9:00 से दोपहर 2:00 बजे तक खुला है।",
+    keywords: ['timing', 'timings', 'time', 'hours', 'school hours', 'office hours', 'admission office', 'office timing', 'opening hours', 'schedule', 'when does school', 'what time', 'samay', 'kitne baje', 'kab khulta hai', 'kab band hota hai', 'समय', 'कितने बजे', 'कब खुलता', 'कब बंद'],
+    responseEn: "School hours are Monday–Saturday, 8:00 AM–3:00 PM; Sunday is closed. The admission office is open Monday–Saturday, 9:00 AM–2:00 PM. Morning assembly starts at 8:00 AM.",
+    responseHi: "स्कूल सोमवार–शनिवार, सुबह 8 से दोपहर 3 बजे तक चलता है; रविवार को बंद रहता है। प्रवेश कार्यालय सोमवार–शनिवार, सुबह 9 से दोपहर 2 बजे तक खुला है। प्रार्थना सभा सुबह 8 बजे शुरू होती है।",
     actionLink: { label: 'Check School Timings', path: '/school-timing' },
-    suggestedFollowUps: ['Principal Desk', 'Contact Number', 'Admission Form']
+    suggestedFollowUps: ['Admission Office Hours', 'Contact School', 'Admission Form']
   },
   {
-    keywords: ['stream', 'streams', 'subject', 'subjects', 'arts', 'commerce', 'non medical', 'science', '11th', '12th', 'vishey', 'sankay'],
-    responseEn: "For Classes 11 & 12, we offer 3 major streams: 1) Arts / Humanities (History, Pol Sci, Geography, Economics, Hindi, English), 2) Commerce (Accountancy, Business Studies, Economics, Math), and 3) Science Non-Medical (Physics, Chemistry, Mathematics, English, Computer Science).",
-    responseHi: "11वीं और 12वीं कक्षा के लिए हमारे पास 3 मुख्य संकाय (Streams) हैं: 1) आर्ट्स / मानविकी, 2) कॉमर्स (वाणिज्य), और 3) साइंस नॉन-मेडिकल (भौतिक विज्ञान, रसायन विज्ञान, गणित व कंप्यूटर)।",
+    keywords: ['stream', 'streams', 'subject', 'subjects', 'class 11', 'class 12', '11th', '12th', 'medical', 'non medical', 'non-medical', 'commerce', 'humanities', 'arts', 'science', 'vishey', 'sankay', 'संकाय', 'विषय', 'ग्यारहवीं', 'बारहवीं', 'मेडिकल', 'कॉमर्स', 'आर्ट्स'],
+    responseEn: "The school website lists Medical (PCB), Non-Medical (PCM), Commerce, and Humanities/Arts for Classes 11–12. Subject combinations vary by stream; please confirm current availability with the school. The streams page has the subject details.",
+    responseHi: "स्कूल की वेबसाइट पर 11वीं–12वीं के लिए मेडिकल (PCB), नॉन-मेडिकल (PCM), कॉमर्स और ह्यूमैनिटीज़/आर्ट्स दिए गए हैं। विषय संकाय के अनुसार अलग हैं; मौजूदा उपलब्धता स्कूल से पक्की करें। वेबसाइट के संकाय पेज पर विषयों का विवरण है।",
     actionLink: { label: 'Explore 11th & 12th Streams', path: '/streams' },
-    suggestedFollowUps: ['Fee Structure', 'Admission Form', 'Principal Message']
+    suggestedFollowUps: ['Stream-wise Fees', 'Admission Form', 'School Timings']
   },
   {
-    keywords: ['facility', 'facilities', 'library', 'computer', 'smart class', 'lab', 'playground', 'cctv', 'water', 'suvidha', 'suvidhaye', 'ground'],
-    responseEn: "BVPS Kalayat offers modern facilities: A rich library with 2000+ books, a modern Computer Lab with 25+ PCs, 12 Smart Digital Classrooms, a large sports playground, 24/7 CCTV safety surveillance, and pure chilled RO drinking water.",
-    responseHi: "बीवीपीएस कलायत में उत्कृष्ट सुविधाएं हैं: 2000+ पुस्तकों से समृद्ध लाइब्रेरी, 25+ कंप्यूटर वाली लैब, 12 स्मार्ट डिजिटल क्लासरूम, बड़ा खेल मैदान, 24/7 सीसीटीवी सुरक्षा और शुद्ध आरओ शीतल पेयजल।",
+    keywords: ['facility', 'facilities', 'library', 'computer', 'smart class', 'lab', 'playground', 'cctv', 'water', 'classroom', 'suvidha', 'suvidhaye', 'ground', 'सुविधा', 'लाइब्रेरी', 'कंप्यूटर', 'मैदान'],
+    responseEn: "Facilities listed on the school website include a library, computer lab, smart classes, a playground, campus CCTV, RO drinking water, and spacious classrooms.",
+    responseHi: "स्कूल की वेबसाइट पर लाइब्रेरी, कंप्यूटर लैब, स्मार्ट क्लास, खेल का मैदान, परिसर में CCTV, RO पीने का पानी और विशाल कक्षाओं का उल्लेख है।",
     actionLink: { label: 'View All Facilities', path: '/facilities' },
-    suggestedFollowUps: ['Sports Results', 'School Timings', 'Photo Gallery']
+    suggestedFollowUps: ['Photo Gallery', 'Sports Results', 'School Timings']
   },
   {
-    keywords: ['result', 'results', 'topper', 'toppers', 'marks', 'achievement', 'achievements', 'parinam', 'sports', 'karate', 'cricket', 'football', 'trophy'],
-    responseEn: "BVPS maintains a 100% board examination pass record! In sports, our students are District Champions in Football and Cricket, and won Gold Medals in State Karate (Khushi & Krish) and Wrestling (Hanshul).",
-    responseHi: "बीवीपीएस का बोर्ड परीक्षा परिणाम 100% रहता है! खेलों में हमारे छात्र जिला स्तर पर फुटबॉल और क्रिकेट में चैंपियन रहे हैं, और राज्य कराटे (खुशी व क्रिश) व कुश्ती में स्वर्ण पदक विजेता हैं।",
+    keywords: ['result', 'results', 'board result', 'topper', 'toppers', 'marks', 'achievement', 'achievements', 'parinam', 'sports', 'karate', 'cricket', 'football', 'trophy', 'परिणाम', 'नतीजा', 'खेल', 'उपलब्धि'],
+    responseEn: "You can browse the school's academic and sports achievements on the Results page. For a particular student's marks or the latest board results, please contact the school office.",
+    responseHi: "स्कूल की शैक्षणिक और खेल उपलब्धियाँ Results पेज पर देख सकते हैं। किसी विद्यार्थी के अंक या नवीनतम बोर्ड परिणाम के लिए स्कूल कार्यालय से संपर्क करें।",
     actionLink: { label: 'View Results & Trophies', path: '/results' },
-    suggestedFollowUps: ['Photo Gallery', 'Admission Form', 'About School']
+    suggestedFollowUps: ['Photo Gallery', 'School Contact', 'About BVPS']
   },
   {
-    keywords: ['principal', 'headmaster', 'ramphal', 'sharma', 'director', 'pradhanacharya', 'owner', 'sir'],
-    responseEn: "The Principal of Bal Vikas Public School is Sh. Ramphal Sharma. Under his vision since 2004, the school has nurtured thousands of successful students in Kalayat, Kaithal district with strong ethics and academic excellence.",
-    responseHi: "बाल विकास पब्लिक स्कूल के प्रधानाचार्य श्री रामफल शर्मा जी हैं। 2004 से उनके कुशल मार्गदर्शन में स्कूल कलायत क्षेत्र के बच्चों को उच्च संस्कार और गुणवत्तापूर्ण शिक्षा प्रदान कर रहा है।",
+    keywords: ['principal', 'headmaster', 'ramphal', 'sharma', 'pradhanacharya', 'प्रधानाचार्य', 'प्रिंसिपल'],
+    responseEn: "The school identifies Sh. Ramphal Sharma as its Principal. Use the Principal's Desk page to send a message to the school.",
+    responseHi: "स्कूल की वेबसाइट पर श्री रामफल शर्मा जी को प्रधानाचार्य बताया गया है। उन्हें संदेश भेजने के लिए Principal's Desk पेज का उपयोग करें।",
     actionLink: { label: "Principal's Desk", path: '/principal-message' },
-    suggestedFollowUps: ['Contact School', 'About Us', 'Admission Form']
+    suggestedFollowUps: ['Contact School', 'About BVPS', 'Admission Form']
   },
   {
-    keywords: ['contact', 'phone', 'mobile', 'call', 'number', 'address', 'location', 'where', 'kahan', 'pata', 'sampark', 'email', 'kalayat'],
-    responseEn: "School Address: Bal Vikas Public School, Railway Road, Kalayat, District Kaithal, Haryana (PIN: 136117). Helpline Phone: +91 98125 50200. Email: info@bvpskalayat.edu.in.",
-    responseHi: "स्कूल का पता: बाल विकास पब्लिक स्कूल, रेलवे रोड, कलायत, जिला कैथल, हरियाणा (पिन: 136117)। फोन नंबर: +91 98125 50200। ईमेल: info@bvpskalayat.edu.in।",
+    keywords: ['contact', 'phone', 'mobile', 'call', 'number', 'address', 'location', 'directions', 'google maps', 'where', 'kahan', 'pata', 'sampark', 'email', 'लोकेशन', 'संपर्क', 'फोन', 'नंबर', 'पता', 'कहाँ', 'ईमेल'],
+    responseEn: "Bal Vikas Public School is on Railway Road, Kalayat, Kaithal, Haryana 136117. Call +91 98125 50200 or email info@bvpskalayat.edu.in.",
+    responseHi: "बाल विकास पब्लिक स्कूल, रेलवे रोड, कलायत, जिला कैथल, हरियाणा 136117 में है। फोन: +91 98125 50200; ईमेल: info@bvpskalayat.edu.in।",
     actionLink: { label: 'Contact Us & Map', path: '/contact' },
     suggestedFollowUps: ['School Timings', 'Fee Structure', 'Admission Form']
   },
   {
-    keywords: ['interview', 'document', 'documents', 'rules', 'process', 'kaagaz', 'kya chahiye', 'aadhaar', 'tc', 'photo', 'kagzat'],
-    responseEn: "Required admission documents: 1) Student Aadhaar Card, 2) Birth Certificate / Previous School TC, 3) Report Card of previous class, 4) 4 Passport photos, and 5) Parent ID proof. Friendly interaction is held with student & parents.",
-    responseHi: "दाखिले के आवश्यक दस्तावेज: 1) छात्र का आधार कार्ड, 2) जन्म प्रमाण पत्र / पूर्व स्कूल टीसी, 3) पिछली कक्षा की अंकतालिका, 4) 4 पासपोर्ट फोटो, और 5) अभिभावक का पहचान पत्र।",
-    actionLink: { label: 'Interview & Checklist', path: '/interview' },
-    suggestedFollowUps: ['Enrollment Checklist', 'Fee Structure', 'Admission Form']
+    keywords: ['doc', 'docs', 'document', 'documents', 'admission documents', 'checklist', 'what to bring', 'what do i need', 'rules', 'kaagaz', 'kya chahiye', 'aadhaar', 'aadhar', 'tc', 'transfer certificate', 'passport photo', 'kagzat', 'दस्तावेज', 'कागज़', 'आधार', 'टीसी'],
+    responseEn: "The enrollment checklist asks families to bring the admission confirmation letter, original documents and photocopies, the student's Aadhaar copy, four passport-size photos, and the previous school's Transfer Certificate. A medical fitness certificate is listed only if required. Please check the full checklist with the school.",
+    responseHi: "नामांकन चेकलिस्ट में प्रवेश-पुष्टि पत्र, मूल दस्तावेज़ व उनकी प्रतियाँ, विद्यार्थी के आधार की प्रति, चार पासपोर्ट साइज़ फोटो और पिछले स्कूल का ट्रांसफर सर्टिफिकेट शामिल हैं। मेडिकल फिटनेस प्रमाणपत्र केवल ज़रूरत पड़ने पर है। पूरी चेकलिस्ट स्कूल से पक्की करें।",
+    priority: 1,
+    actionLink: { label: 'Enrollment Checklist', path: '/enrollment' },
+    suggestedFollowUps: ['Enrollment Checklist', 'Admission Form', 'Fee Structure']
   },
   {
-    keywords: ['gallery', 'photo', 'photos', 'picture', 'pictures', 'image', 'tasveer', 'campus photo'],
+    keywords: ['gallery', 'photo', 'photos', 'picture', 'pictures', 'image', 'tasveer', 'campus photo', 'गैलरी', 'तस्वीर', 'फोटो'],
     responseEn: "You can view our vibrant photo gallery featuring the modern school building, sports days, science exhibitions, cultural programs, and student awards.",
     responseHi: "आप हमारी फोटो गैलरी में स्कूल भवन, खेल दिवस, विज्ञान प्रदर्शनी, सांस्कृतिक कार्यक्रम और पदक विजेताओं की तस्वीरें देख सकते हैं।",
     actionLink: { label: 'Open Photo Gallery', path: '/gallery' },
     suggestedFollowUps: ['Our Facilities', 'Results & Sports', 'About Us']
   },
   {
-    keywords: ['about', 'history', 'school', 'bvps', 'kalayat', 'kaithal', 'hindi medium', 'english'],
-    responseEn: "Bal Vikas Public School (BVPS) is a premier private co-educational senior secondary institution established in 2004 in Kalayat, Kaithal. We provide quality education from Classes 1 to 12 with Hindi medium instruction and English integration.",
-    responseHi: "बाल विकास पब्लिक स्कूल (बीवीपीएस) कलायत, कैथल में वर्ष 2004 से स्थापित एक अग्रणी सह-शिक्षा सीनियर सेकेंडरी विद्यालय है। यहाँ कक्षा 1 से 12वीं तक सुदृढ़ नैतिक व आधुनिक शिक्षा दी जाती है।",
+    keywords: ['about', 'about bvps', 'about school', 'school history', 'history', 'established', 'founded', 'co-educational', 'classes 1 to 12', 'hindi medium', 'english medium', 'board', 'hbse', 'bseh', 'बोर्ड', 'स्कूल के बारे', 'विद्यालय'],
+    responseEn: "Bal Vikas Public School (BVPS) is a co-educational school in Kalayat, established in 2004. It serves Classes 1–12 and follows the Haryana Board (HBSE/BSEH) curriculum. The About page has more details.",
+    responseHi: "बाल विकास पब्लिक स्कूल (BVPS) कलायत का सह-शिक्षा विद्यालय है, जिसकी स्थापना 2004 में हुई थी। यहाँ कक्षा 1–12 तक पढ़ाई होती है और हरियाणा बोर्ड (HBSE/BSEH) का पाठ्यक्रम है। अधिक जानकारी About पेज पर है।",
     actionLink: { label: 'About School History', path: '/about' },
     suggestedFollowUps: ['Principal Message', 'Facilities', 'Admissions']
   }
 ];
 
 function findAnswer(query: string, lang: 'hi' | 'en'): { text: string; actionLink?: { label: string; path: string; isExternal?: boolean }; options?: string[] } {
-  const normalized = query.toLowerCase().trim();
+  const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const normalized = normalize(query);
+  const responseLang = lang === 'hi' || /[\u0900-\u097f]/u.test(query) ? 'hi' : 'en';
 
   // Greetings
-  if (/^(hi|hello|hey|namaste|pranam|namaskar|ram ram|shastriakal|greetings|jai shree ram)/i.test(normalized)) {
-    if (lang === 'hi') {
+  if (/^(hi|hello|hey|namaste|pranam|namaskar|ram ram|shastriakal|greetings|jai shree ram|नमस्ते|नमस्कार)(?=$|[^\p{L}\p{N}])/iu.test(normalized)) {
+    if (responseLang === 'hi') {
       return {
         text: "नमस्ते! 🙏 मैं बाल विकास पब्लिक स्कूल, कलायत का AI रोबोट मित्र हूँ। आप मुझसे दाखिला, फीस, 11वीं-12वीं के विषय या किसी भी सुविधा के बारे में पूछ सकते हैं।",
         options: ['एडमिशन फॉर्म', 'फीस विवरण', '11वीं के विषय', 'स्कूल का समय', 'प्रधानाचार्य संदेश']
@@ -131,20 +135,24 @@ function findAnswer(query: string, lang: 'hi' | 'en'): { text: string; actionLin
     };
   }
 
-  // Search in Knowledge base
-  for (const item of KNOWLEDGE_BASE) {
-    const match = item.keywords.some(kw => normalized.includes(kw));
-    if (match) {
-      return {
-        text: lang === 'hi' ? item.responseHi : item.responseEn,
-        actionLink: item.actionLink,
-        options: item.suggestedFollowUps
-      };
-    }
+  // Prefer the most specific phrase so "documents for admission" does not
+  // get the generic admission answer, and short words cannot match inside
+  // unrelated words.
+  const match = KNOWLEDGE_BASE
+    .flatMap(item => item.keywords.map(keyword => ({ item, keyword: normalize(keyword) })))
+    .filter(({ keyword }) => new RegExp(`(?:^|[^\\p{L}\\p{M}\\p{N}])${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}\\p{M}\\p{N}])`, 'u').test(normalized))
+    .sort((a, b) => b.keyword.split(' ').length - a.keyword.split(' ').length || b.keyword.length - a.keyword.length || (b.item.priority ?? 0) - (a.item.priority ?? 0))[0];
+
+  if (match) {
+    return {
+      text: responseLang === 'hi' ? match.item.responseHi : match.item.responseEn,
+      actionLink: match.item.actionLink,
+      options: match.item.suggestedFollowUps
+    };
   }
 
   // Fallback
-  if (lang === 'hi') {
+  if (responseLang === 'hi') {
     return {
       text: "माफ़ कीजिये, मैं इसे पूरी तरह समझ नहीं पाया। आप नीचे दिए गए प्रमुख विकल्पों में से चुन सकते हैं या हमारे हेल्पलाइन नंबर +91 98125 50200 पर सीधे कॉल कर सकते हैं।",
       actionLink: { label: 'Call School Office', path: 'tel:+919812550200', isExternal: true },
