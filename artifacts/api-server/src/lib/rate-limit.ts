@@ -138,6 +138,23 @@ export const passcodeLimiter = createRateLimiter({
   max: 8,
 });
 
+/**
+ * Sitemap staff-access gate: per-IP limit brute force rokta hai; global bucket
+ * distributed attempts ko bhi cap karta hai. Sahi passcode ke baad session 8h.
+ */
+export const sitemapPasscodeIpLimiter = createRateLimiter({
+  name: "admin-sitemap-passcode-ip",
+  windowMs: 15 * 60_000,
+  max: 8,
+});
+
+export const sitemapPasscodeGlobalLimiter = createRateLimiter({
+  name: "admin-sitemap-passcode-global",
+  windowMs: 15 * 60_000,
+  max: 30,
+  key: () => "owner",
+});
+
 /** Tests ke liye saare counters clear karo. */
 export function resetRateLimits() {
   stores.clear();

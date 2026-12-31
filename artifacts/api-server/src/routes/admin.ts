@@ -16,7 +16,10 @@ import {
   loginEmailLimiter,
   loginIpLimiter,
   passcodeLimiter,
+  sitemapPasscodeGlobalLimiter,
+  sitemapPasscodeIpLimiter,
 } from "../lib/rate-limit";
+import { verifyOwnerPasscode } from "../lib/owner-passcode";
 import {
   clearSessionCookie,
   createAdminSession,
@@ -91,6 +94,10 @@ const credentialSchema = z.object({
   recoveryCode: z.string().trim().max(200).optional(),
   // "Remember this device" — sirf exact boolean `true` 30-day session enable karta.
   remember: z.boolean().optional(),
+});
+
+const ownerPasscodeSchema = z.object({
+  passcode: z.string().trim().max(128),
 });
 
 /**
@@ -290,6 +297,42 @@ router.get("/github/callback", async (req: Request, res: Response) => {
     githubErrorRedirect(res, "oauth_failed");
   }
 });
+
+/**
+ * Hidden Sitemap owner-access gate (production owner login).
+ *
+ * Footer ke "Sitemap" column me chhupa hua lock icon isse passcode leta hai.
+ * Passcode server par scrypt hash se constant-time verify hota hai; plaintext
+ * passcode ya hash browser ko kabhi nahi jaata. Brute force par per-IP + global
+ * rate limit aur failed attempt delay lage hain. Success par wahi HttpOnly
+ * signed session cookie milti hai jo `/admin` portal ke liye zaroori hai
+ * (`/admin` bina cookie ke Vercel edge par 404 rehta hai).
+ */
+router.post(
+  "/passcode-login",
+  sitemapPasscodeIpLimiter,
+  sitemapPasscodeGlobalLimiter,
+  async (req: Request, res: Response) => {
+    if (!sessionSigningConfigured()) {
+      res.status(503).json({ success: false, error: "Admin access is not configured on the server." });
+      return;
+    }
+
+    const parsed = ownerPasscodeSchema.safeParse(req.body ?? {});
+    const passcode = parsed.success ? parsed.data.passcode : "";
+    const valid = verifyOwnerPasscode(passcode);
+
+    if (!valid) {
+      await failedLoginDelay();
+      console.warn(`[admin/passcode-login] failed ip=${req.ip}`);
+      res.status(401).json({ success: false, error: "Invalid passcode" });
+      return;
+    }
+
+    console.info(`[admin/passcode-login] success ip=${req.ip}`);
+    issueSession(res, ADMIN_EMAIL || "owner", false);
+  },
+);
 
 // Email + password login. Success par HttpOnly cookie set hoti hai; response
 // me sirf email, CSRF token aur expiry jaati hai — ADMIN_SECRET kabhi nahi.

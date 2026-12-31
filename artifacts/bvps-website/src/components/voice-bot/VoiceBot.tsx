@@ -419,8 +419,8 @@ export function VoiceBot() {
 
   return (
     <>
-      {/* Floating Animated AI Robot Trigger Widget on bottom-right */}
-      <div className="fixed bottom-6 right-20 sm:right-24 z-50 flex items-center gap-2 select-none">
+      {/* Floating AI Robot Trigger — WhatsApp ke neeche, circular button */}
+      <div className="fixed bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 select-none">
         
         {/* Floating Greeting Speech Bubble (shows automatically) */}
         {!isOpen && (
@@ -445,21 +445,12 @@ export function VoiceBot() {
             }
           }}
           aria-label="Open BVPS AI Robot Assistant"
-          className="relative flex items-center gap-2.5 bg-gradient-to-tr from-primary via-[#1e3a8a] to-secondary text-white p-2 sm:pl-3.5 sm:pr-4 sm:py-2.5 rounded-full shadow-2xl hover:shadow-primary/50 hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-amber-300/40 group"
+          title={lang === 'hi' ? 'BVPS AI रोबोट से बात करें' : 'Chat with BVPS AI Robot'}
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-primary via-[#1e3a8a] to-secondary text-white p-0 shadow-2xl hover:shadow-primary/50 hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-amber-300/40 group"
         >
           {/* Animated Mini Robot Icon */}
-          <div className="w-8 h-8 rounded-full bg-primary/40 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-primary/40 flex items-center justify-center shrink-0">
             <RobotAvatar size="sm" isSpeaking={isSpeaking} isListening={isListening} isGreeting={isGreeting} showHands={false} />
-          </div>
-
-          <div className="hidden sm:flex flex-col text-left pr-1">
-            <span className="text-[10px] font-extrabold tracking-wider uppercase text-amber-300 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-amber-300 animate-pulse" />
-              BVPS AI Robot
-            </span>
-            <span className="text-xs font-bold leading-tight text-white">
-              {lang === 'hi' ? 'आवाज़ सहायक 🙏' : 'AI Host 🙏'}
-            </span>
           </div>
 
           {/* Online badge */}
@@ -472,7 +463,7 @@ export function VoiceBot() {
 
       {/* Main Interactive AI Robot Modal Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-3 sm:right-6 w-[95vw] sm:w-[430px] max-h-[85vh] h-[640px] z-50 bg-white rounded-3xl shadow-2xl border-2 border-primary/20 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-250">
+        <div className="fixed bottom-24 right-3 sm:right-6 w-[95vw] sm:w-[430px] max-h-[85vh] h-[640px] z-[60] bg-white rounded-3xl shadow-2xl border-2 border-primary/20 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-250">
           
           {/* Top Bar */}
           <div className="bg-gradient-to-r from-primary via-[#1e3a8a] to-primary p-3.5 text-white flex items-center justify-between shadow-sm relative shrink-0">

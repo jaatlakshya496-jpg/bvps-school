@@ -682,7 +682,7 @@ export default function FeeStructure() {
       {isOwner && (
         <button
           onClick={openAdmin}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary text-white shadow-xl px-4 py-3 text-sm font-semibold hover:bg-primary/90 transition-colors"
+          className="fixed bottom-5 left-4 sm:left-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary text-white shadow-xl px-4 py-3 text-sm font-semibold hover:bg-primary/90 transition-colors"
           title="Fees edit karein"
         >
           <Pencil className="w-4 h-4" /> Edit Fees

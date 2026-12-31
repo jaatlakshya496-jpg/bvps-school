@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { MapPin, Phone, Mail, Clock, GraduationCap, Info } from 'lucide-react';
 import schoolLogo from '/school-logo.png';
 import { useSiteContent } from '@/lib/site-content';
+import { SitemapAdminAccess } from './SitemapAdminAccess';
 
 export function Footer() {
   const { get } = useSiteContent();
@@ -29,7 +30,7 @@ export function Footer() {
 
           <div>
             <h3 className="font-serif text-xl font-bold mb-6 text-white relative inline-block">
-              Quick Links
+              Sitemap
               <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-secondary rounded-full"></span>
             </h3>
             <ul className="space-y-3">
@@ -60,6 +61,10 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              {/* Owner-only hidden entry — public ko sirf ek faint lock icon dikhta hai */}
+              <li className="-mt-1.5 -ml-1">
+                <SitemapAdminAccess />
+              </li>
             </ul>
           </div>
 

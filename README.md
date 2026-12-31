@@ -49,11 +49,11 @@ All public images: see `artifacts/bvps-website/public/` folder.
 - WhatsApp: CallMeBot (if configured) → `+91 9671772205`
 
 ## Admin
-- Production me admin portal **sirf owner GitHub login** se khulta hai. `/admin` aur `/admin/*` bina valid `__Host-bvps_admin_session` cookie ke Vercel edge par **404** dete hain; site par kahin koi admin link/hint nahi hai.
-- Owner login start URL: `https://bvps-school.vercel.app/api/admin/github/start`
-- GitHub OAuth App callback URL: `https://bvps-school.vercel.app/api/admin/github/callback`
-- Render env: `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `ADMIN_GITHUB_LOGINS` (default `jaatlakshya496-jpg`), `ADMIN_SESSION_SECRET`, `PUBLIC_SITE_ORIGIN=https://bvps-school.vercel.app`.
-- Local/dev me email/password + optional TOTP 2FA (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_TOTP_SECRET`) fallback hai; `NODE_ENV=production` me email/password endpoints 404 dete hain.
+- Production me `/admin` aur `/admin/*` bina valid `__Host-bvps_admin_session` cookie ke Vercel edge par **404** dete hain; site par koi visible admin link/hint nahi hai.
+- **Hidden owner access:** footer ke **Sitemap** column me ek bahut faint chhota lock icon hai. Us par tap karke owner passcode daalne par `POST /api/admin/passcode-login` server-side scrypt hash verify karta hai, HttpOnly session cookie deta hai, aur admin portal khul jaata hai. Passcode plaintext repo me nahi — sirf `owner-passcode.ts` me scrypt hash (optional override: `ADMIN_PASSCODE_HASH` env).
+- Optional owner GitHub login (jab OAuth env set ho): start URL `https://bvps-school.vercel.app/api/admin/github/start`; callback URL `https://bvps-school.vercel.app/api/admin/github/callback`; Render env `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `ADMIN_GITHUB_LOGINS` (default `jaatlakshya496-jpg`), `PUBLIC_SITE_ORIGIN=https://bvps-school.vercel.app`.
+- Local/dev me email/password + optional TOTP 2FA (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_TOTP_SECRET`) fallback hai; `NODE_ENV=production` me email/password endpoints 404 dete hain (passcode-login production me bhi chalta hai).
+- `ADMIN_SESSION_SECRET` (32+ random chars) Render par set hona zaroori hai — iske bina passcode login 503 dega.
 
 ## SEO
 - Per-route prerender + sitemap.xml + robots.txt
@@ -78,6 +78,7 @@ All public images: see `artifacts/bvps-website/public/` folder.
 | `SUPABASE_DB_URL` | optional alias (agar `DATABASE_URL` set na ho) | `postgres://…` (private) |
 | `DATABASE_SSL` | TLS on/off (`supabase` host par auto-on) | `true` in production |
 | `ADMIN_SESSION_SECRET` | session signing secret | 32+ random chars (required for admin login) |
+| `ADMIN_PASSCODE_HASH` | optional override for sitemap owner-passcode hash (`scrypt$salt$hash`) | embed hash use hota hai agar set na ho |
 | `GITHUB_OAUTH_CLIENT_ID` / `GITHUB_OAUTH_CLIENT_SECRET` | owner-only GitHub login (production admin) | GitHub OAuth App |
 | `ADMIN_GITHUB_LOGINS` | allowed GitHub usernames | `jaatlakshya496-jpg` (default) |
 | `PUBLIC_SITE_ORIGIN` | OAuth redirect origin | `https://bvps-school.vercel.app` |

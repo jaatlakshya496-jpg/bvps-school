@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { CookieOptions, Request, Response } from "express";
+import { ownerPasscodeCredentialVersion } from "./owner-passcode";
 
 /**
  * Admin session: HttpOnly, Secure, SameSite=Lax cookie + signed stateless token.
@@ -77,6 +78,7 @@ function credentialVersion(secret: string): string {
         "bvps-admin-credential-v1",
         process.env.ADMIN_PASSWORD ?? "",
         process.env.ADMIN_TOTP_SECRET ?? "",
+        ownerPasscodeCredentialVersion(),
       ].join("|"),
     )
     .digest("hex")

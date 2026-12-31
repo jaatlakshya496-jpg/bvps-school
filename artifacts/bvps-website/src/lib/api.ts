@@ -246,6 +246,39 @@ export async function apiLogin(
   }
 }
 
+/**
+ * Hidden Sitemap owner-access gate. Passcode server par scrypt hash se verify
+ * hota hai; success par wahi HttpOnly session cookie milti hai jo admin portal
+ * ke liye chahiye. Passcode browser me kahin save nahi hota.
+ */
+export async function apiPasscodeLogin(passcode: string): Promise<{
+  success: boolean;
+  data?: AdminSessionInfo;
+  error?: string;
+  status?: number;
+}> {
+  try {
+    const json = await request<{
+      success: boolean;
+      data?: AdminSessionInfo;
+      error?: string;
+    }>(`${API_BASE_URL}/api/admin/passcode-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode }),
+    });
+    if (json?.success && json.data?.csrfToken) setCsrfToken(json.data.csrfToken);
+    return json;
+  } catch (err) {
+    const apiErr = err as ApiError;
+    return {
+      success: false,
+      error: apiErr?.error ?? 'Passcode verification failed',
+      status: apiErr?.status,
+    };
+  }
+}
+
 export async function apiLogout(): Promise<void> {
   try {
     await request<{ success: boolean }>(`${API_BASE_URL}/api/admin/logout`, {
