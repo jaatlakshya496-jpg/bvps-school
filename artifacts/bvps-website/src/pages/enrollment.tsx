@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Link } from 'wouter';
-import { ClipboardList, CheckSquare, Square, CheckCircle2, IndianRupee, GraduationCap, Phone, ArrowLeft } from 'lucide-react';
+import { ClipboardList, CheckSquare, Square, CheckCircle2, GraduationCap, Phone, ArrowLeft } from 'lucide-react';
 import heroImg from '@assets/bal-vikas-public-school-kalayat-kaithal-schools-3t6w6qk_1784611430223.webp';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
@@ -10,7 +10,7 @@ import { useSiteContent } from '@/lib/site-content';
 const enrollmentItems = [
   'Admission confirmation letter from school',
   'Original + photocopy of all required documents',
-  'Admission fee payment (cash / online transfer)',
+  'Collect fee receipt from the school office',
   'Student Aadhaar card copy',
   'Signed school rules & parent declaration form',
   'Medical fitness certificate (if required)',
@@ -30,7 +30,7 @@ export default function Enrollment() {
       <PageSeo path="/enrollment" />
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
         <img src={heroImg} alt="Bal Vikas Public School campus building, Railway Road, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/30 to-primary/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/55 to-primary/80" />
         <div className="container mx-auto text-center relative z-10">
           <ScrollReveal>
             <span className="text-secondary font-semibold uppercase tracking-widest text-sm">Admissions</span>
@@ -93,40 +93,19 @@ export default function Enrollment() {
               </div>
             </ScrollReveal>
 
-            {/* Payment + Welcome */}
+            {/* Welcome + Help */}
             <div className="space-y-6">
               <ScrollReveal>
                 <div className="bg-white rounded-2xl border border-border shadow-sm p-6">
-                  <h3 className="font-bold text-black mb-4 flex items-center gap-2 text-base">
-                    <IndianRupee className="w-5 h-5 text-secondary" /> Fee Payment Options
+                  <h3 className="font-bold text-black mb-2 flex items-center gap-2 text-base">
+                    <Phone className="w-5 h-5 text-secondary" /> Need Help with Enrollment?
                   </h3>
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-3 text-sm p-3 rounded-xl bg-muted/30 border border-border">
-                      <IndianRupee className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-black">Cash</p>
-                        <p className="text-xs text-muted-foreground">At the school office, Mon–Sat 9 AM – 2 PM</p>
-                      </div>
-                    </div>
-                    <a href="upi://pay?pa=bvpskalayat@sbi&pn=Bal%20Vikas%20Public%20School&cu=INR"
-                      className="flex items-start gap-3 text-sm p-3 rounded-xl bg-green-50 border border-green-200 hover:bg-green-100 transition-colors group">
-                      <IndianRupee className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold text-black group-hover:text-green-700">UPI / PhonePe / GPay</p>
-                        <p className="text-xs text-muted-foreground">UPI ID: <span className="font-mono font-bold text-green-700">bvpskalayat@sbi</span></p>
-                        <p className="text-xs text-green-600 font-semibold">Tap to open payment app →</p>
-                      </div>
-                    </a>
-                    <div className="text-sm rounded-xl border border-blue-200 bg-blue-50 p-3">
-                      <p className="font-semibold text-black mb-1">Bank Transfer (NEFT / IMPS)</p>
-                      <div className="space-y-0.5 text-xs">
-                        <p><span className="font-bold text-black">Bank:</span> SBI, Kalayat</p>
-                        <p><span className="font-bold text-black">A/C Name:</span> Bal Vikas Public School</p>
-                        <p><span className="font-bold text-black">A/C No.:</span> 39248675012</p>
-                        <p><span className="font-bold text-black">IFSC:</span> SBIN0009876</p>
-                      </div>
-                    </div>
-                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                    Visit the school office on Railway Road, Kalayat, Monday to Saturday between 9:00 AM and 2:00 PM, or call us for any admission or enrollment question.
+                  </p>
+                  <a href="tel:+919812550200" className="inline-flex items-center gap-2 text-primary font-semibold text-sm hover:underline">
+                    <Phone className="w-4 h-4" /> +91 98125 50200
+                  </a>
                 </div>
               </ScrollReveal>
 

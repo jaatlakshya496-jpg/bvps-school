@@ -46,20 +46,20 @@ export function RobotAvatar({
         <defs>
           {/* Gradients */}
           <linearGradient id="robotBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1e3a8a" />
-            <stop offset="50%" stopColor="#1e40af" />
-            <stop offset="100%" stopColor="#0f172a" />
+            <stop offset="0%" stopColor="#192c57" />
+            <stop offset="50%" stopColor="#25457a" />
+            <stop offset="100%" stopColor="#0f1b33" />
           </linearGradient>
 
           <linearGradient id="robotGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fbbf24" />
-            <stop offset="60%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#b45309" />
+            <stop offset="0%" stopColor="#f5c04a" />
+            <stop offset="60%" stopColor="#d18310" />
+            <stop offset="100%" stopColor="#a9650c" />
           </linearGradient>
 
           <linearGradient id="visorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#020617" />
-            <stop offset="100%" stopColor="#0f172a" />
+            <stop offset="0%" stopColor="#0a1428" />
+            <stop offset="100%" stopColor="#122344" />
           </linearGradient>
 
           <linearGradient id="metalShine" x1="0%" y1="0%" x2="100%" y2="0%">

@@ -61,40 +61,41 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  /* Pure White */
-  --background: 0 0% 100%;
-  /* Near Black */
-  --foreground: 220 15% 10%;
+  /* Warm Ivory */
+  --background: 40 38% 98%;
+  /* Deep Ink */
+  --foreground: 222 38% 13%;
 
-  --border: 220 18% 88%;
+  --border: 220 22% 88%;
 
   --card: 0 0% 100%;
-  --card-foreground: 220 15% 10%;
-  --card-border: 220 18% 88%;
+  --card-foreground: 222 38% 13%;
+  --card-border: 220 22% 88%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 220 15% 10%;
-  --popover-border: 220 18% 88%;
+  --popover-foreground: 222 38% 13%;
+  --popover-border: 220 22% 88%;
 
-  /* Royal Blue */
-  --primary: 217 60% 12%;
+  /* Royal Navy (school logo blue) */
+  --primary: 222 55% 22%;
   --primary-foreground: 0 0% 100%;
 
-  /* Vibrant Saffron Orange */
-  --secondary: 24 100% 52%;
-  --secondary-foreground: 0 0% 100%;
+  /* Warm Marigold Gold */
+  --secondary: 36 86% 44%;
+  --secondary-foreground: 222 55% 16%;
 
-  --muted: 220 25% 96%;
-  --muted-foreground: 220 15% 42%;
+  --muted: 222 24% 95%;
+  --muted-foreground: 222 14% 42%;
 
-  --accent: 24 100% 52%;
+  /* Supporting Heritage Teal */
+  --accent: 174 52% 34%;
   --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 220 18% 88%;
-  --ring: 217 85% 20%;
+  --input: 220 22% 86%;
+  --ring: 222 55% 30%;
 
   --app-font-sans: 'Outfit', sans-serif;
   --app-font-serif: 'Playfair Display', serif;
@@ -140,35 +141,35 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: 224 80% 8%;
+  --background: 222 45% 9%;
   --foreground: 40 33% 98%;
-  --border: 224 40% 20%;
+  --border: 222 35% 22%;
   
-  --card: 224 80% 12%;
+  --card: 222 42% 13%;
   --card-foreground: 40 33% 98%;
-  --card-border: 224 40% 20%;
+  --card-border: 222 35% 22%;
 
-  --popover: 224 80% 12%;
+  --popover: 222 42% 13%;
   --popover-foreground: 40 33% 98%;
-  --popover-border: 224 40% 20%;
+  --popover-border: 222 35% 22%;
 
-  --primary: 42 100% 50%;
-  --primary-foreground: 224 80% 16%;
+  --primary: 38 88% 55%;
+  --primary-foreground: 222 55% 15%;
 
-  --secondary: 224 60% 25%;
+  --secondary: 222 45% 28%;
   --secondary-foreground: 40 33% 98%;
 
-  --muted: 224 40% 20%;
-  --muted-foreground: 224 20% 70%;
+  --muted: 222 35% 20%;
+  --muted-foreground: 222 18% 72%;
 
-  --accent: 42 100% 50%;
-  --accent-foreground: 224 80% 16%;
+  --accent: 174 52% 42%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 62.8% 30.6%;
+  --destructive: 0 62.8% 40%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 224 40% 20%;
-  --ring: 42 100% 50%;
+  --input: 222 35% 22%;
+  --ring: 38 88% 55%;
 }
 
 @layer base {
@@ -180,7 +181,6 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
-    color: #000;
   }
   img {
     image-rendering: -webkit-optimize-contrast;

@@ -71,7 +71,7 @@ export default function Contact() {
       {/* Page Header */}
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
         <img src={heroImg} alt="Bal Vikas Public School campus building, Railway Road, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/30 to-primary/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/55 to-primary/80" />
         <div className="container mx-auto text-center relative z-10">
           <ScrollReveal>
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-white mb-4">{get('contact.hero.title', 'Contact Bal Vikas Public School Kalayat')}</h1>

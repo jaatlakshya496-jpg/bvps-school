@@ -124,7 +124,7 @@ export function AdminDashboard({ onExpired }: { onExpired: () => void }) {
               )}
             </div>
 
-            <div className="bg-gradient-to-br from-primary to-[#18315e] text-white rounded-2xl p-6">
+            <div className="bg-gradient-to-br from-primary to-[#25457a] text-white rounded-2xl p-6">
               <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-secondary text-primary mb-3">
                 <IndianRupee className="w-5 h-5" />
               </div>

@@ -1,16 +1,11 @@
 import { useState, useEffect } from 'react';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Link } from 'wouter';
-import { IndianRupee, CheckCircle2, Phone, ArrowLeft, Info, BookOpen, FlaskConical, TrendingUp, Palette, ChevronDown, Copy, Check, QrCode, Smartphone, Lock, X, Save, RotateCcw, Loader2, Pencil, RefreshCw } from 'lucide-react';
-import QRCode from 'react-qr-code';
+import { IndianRupee, CheckCircle2, Phone, ArrowLeft, Info, BookOpen, FlaskConical, TrendingUp, Palette, Lock, X, Save, RotateCcw, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import { apiAdminStatus, apiGet, apiGetAdmin, apiSend, extractApiError, isAuthError } from '@/lib/api';
 import { PageSeo } from '@/lib/seo';
 import { useSiteContent } from '@/lib/site-content';
 import heroImg from '@assets/bal-vikas-public-school-kalayat-kaithal-schools-3t6w6qk_1784611430223.webp';
-
-// ── UPI Payment Config ────────────────────────────────────────────────────────
-const UPI_ID   = 'bvpskalayat@sbi';
-const UPI_NAME = 'Bal Vikas Public School';
 
 // ── Fee Config Types & Defaults ───────────────────────────────────────────────
 interface FeeClass  { name: string; group: string; admission: number; monthly: number; annualFund: number; }
@@ -43,7 +38,7 @@ const LEGACY_ADMIN_KEYS = ['bvps_admin_key', 'bvps_admin_token'];
 const classGroupMeta: Record<string, { color: string; badge: string }> = {
   Primary:   { color: 'bg-blue-50',   badge: 'bg-blue-100 text-blue-700' },
   Middle:    { color: 'bg-green-50',  badge: 'bg-green-100 text-green-700' },
-  Secondary: { color: 'bg-orange-50', badge: 'bg-orange-100 text-orange-700' },
+  Secondary: { color: 'bg-amber-50',  badge: 'bg-amber-100 text-amber-800' },
 };
 const defaultGroupMeta = { color: 'bg-gray-50', badge: 'bg-gray-100 text-gray-700' };
 
@@ -93,88 +88,12 @@ const defaultStreamMeta = {
 const rupee    = (n: number) => `₹ ${n.toLocaleString('en-IN')}`;
 const yearTotal = (f: { monthly: number; annualFund: number }) => f.monthly * 12 + f.annualFund;
 
-function upiString(amount: number, note: string) {
-  return `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
-}
-function appLink(scheme: string, amount: number, note: string) {
-  const q = `pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
-  if (scheme === 'phonepe') return `phonepe://pay?${q}`;
-  if (scheme === 'gpay')    return `tez://upi/pay?${q}`;
-  if (scheme === 'paytm')   return `paytmmp://pay?${q}`;
-  if (scheme === 'bhim')    return `bhim://pay?${q}`;
-  return `upi://pay?${q}`;
-}
-
-const upiApps = [
-  {
-    id: 'phonepe', label: 'PhonePe',
-    gradient: 'from-[#5f259f] to-[#7b2fbe]',
-    textColor: 'text-white',
-    logo: (
-      <svg viewBox="0 0 60 60" className="w-8 h-8" fill="none">
-        <rect width="60" height="60" rx="12" fill="#5f259f"/>
-        <text x="50%" y="56%" dominantBaseline="middle" textAnchor="middle" fill="white" fontSize="22" fontWeight="bold" fontFamily="Arial">Pe</text>
-      </svg>
-    ),
-  },
-  {
-    id: 'gpay', label: 'Google Pay',
-    gradient: 'from-white to-gray-50',
-    textColor: 'text-gray-700',
-    border: 'border border-gray-200',
-    logo: (
-      <svg viewBox="0 0 60 60" className="w-8 h-8" fill="none">
-        <rect width="60" height="60" rx="12" fill="white"/>
-        <text x="50%" y="56%" dominantBaseline="middle" textAnchor="middle" fontSize="18" fontWeight="bold" fontFamily="Arial">
-          <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">P</tspan>
-        </text>
-      </svg>
-    ),
-  },
-  {
-    id: 'paytm', label: 'Paytm',
-    gradient: 'from-[#002970] to-[#00457c]',
-    textColor: 'text-white',
-    logo: (
-      <svg viewBox="0 0 60 60" className="w-8 h-8" fill="none">
-        <rect width="60" height="60" rx="12" fill="#002970"/>
-        <text x="50%" y="56%" dominantBaseline="middle" textAnchor="middle" fill="#00b9f1" fontSize="13" fontWeight="bold" fontFamily="Arial">PAY</text>
-      </svg>
-    ),
-  },
-  {
-    id: 'bhim', label: 'BHIM UPI',
-    gradient: 'from-[#00529b] to-[#006cbf]',
-    textColor: 'text-white',
-    logo: (
-      <svg viewBox="0 0 60 60" className="w-8 h-8" fill="none">
-        <rect width="60" height="60" rx="12" fill="#00529b"/>
-        <text x="50%" y="56%" dominantBaseline="middle" textAnchor="middle" fill="white" fontSize="13" fontWeight="bold" fontFamily="Arial">BHIM</text>
-      </svg>
-    ),
-  },
-  {
-    id: 'upi', label: 'Other UPI',
-    gradient: 'from-gray-700 to-gray-900',
-    textColor: 'text-white',
-    logo: (
-      <svg viewBox="0 0 60 60" className="w-8 h-8" fill="none">
-        <rect width="60" height="60" rx="12" fill="#555"/>
-        <text x="50%" y="56%" dominantBaseline="middle" textAnchor="middle" fill="white" fontSize="13" fontWeight="bold" fontFamily="Arial">UPI</text>
-      </svg>
-    ),
-  },
-];
-
 export default function FeeStructure() {
   const { get } = useSiteContent();
   const [fees, setFees]                     = useState<FeeConfig>(DEFAULT_FEES);
   const [feesLoadError, setFeesLoadError]   = useState(false);
   const [feesLoading, setFeesLoading]       = useState(true);
   const [feesReloadKey, setFeesReloadKey]   = useState(0);
-  const [selectedClass, setSelectedClass]   = useState<string>('Class 1');
-  const [copied, setCopied]                 = useState(false);
-  const [payTab, setPayTab]                 = useState<'qr' | 'apps'>('qr');
 
   // ── Owner-only fee edit state ──
   // Access ka proof sirf server-side HttpOnly session cookie hai (owner GitHub
@@ -216,24 +135,6 @@ export default function FeeStructure() {
       .finally(() => { if (active) setFeesLoading(false); });
     return () => { active = false; };
   }, [feesReloadKey]);
-
-  const admissionAmounts: Record<string, number> = {};
-  fees.classes.forEach(c => { admissionAmounts[c.name] = c.admission; });
-  fees.streams.forEach(s => {
-    admissionAmounts[`Class 11 – ${s.name}`] = s.admission;
-    admissionAmounts[`Class 12 – ${s.name}`] = s.admission;
-  });
-  const classOptions = Object.keys(admissionAmounts);
-  const admissionAmt = admissionAmounts[selectedClass] ?? 0;
-  const payNote      = `Admission Fee – ${selectedClass} – BVPS Kalayat`;
-  const upiStr       = upiString(admissionAmt, payNote);
-
-  function copyUpiId() {
-    navigator.clipboard.writeText(UPI_ID).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
 
   // ── Owner-only handlers ──
   async function openAdmin() {
@@ -298,7 +199,7 @@ export default function FeeStructure() {
       {/* ── Hero ── */}
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
         <img src={heroImg} alt="Bal Vikas Public School campus building, Railway Road, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/30 to-primary/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/55 to-primary/80" />
         <div className="container mx-auto text-center relative z-10">
           <ScrollReveal>
             <span className="text-secondary font-semibold uppercase tracking-widest text-sm">Admissions</span>
@@ -325,7 +226,7 @@ export default function FeeStructure() {
                 Live fee information could not be loaded from the server.
               </p>
               <p className="text-xs text-red-800 mt-1">
-                The figures shown below are the last saved/default values and may be outdated. Please confirm the latest fees directly with the school office before making any payment.
+                The figures shown below are the last saved/default values and may be outdated. Please confirm the latest fees directly with the school office.
               </p>
             </div>
             <button
@@ -402,7 +303,7 @@ export default function FeeStructure() {
 
               <div className="px-6 py-4 bg-primary/5 border-t border-border flex items-start gap-2 text-xs text-muted-foreground">
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                Annual total excludes one-time admission fee. Admission fee is paid only once at the time of joining.
+                Annual total excludes the one-time admission fee. Admission fee is charged only once at the time of joining.
               </div>
             </div>
           </ScrollReveal>
@@ -475,7 +376,7 @@ export default function FeeStructure() {
 
               <p className="mt-4 text-xs text-muted-foreground flex items-start gap-1.5">
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                Admission fee is paid only once at the time of joining. Annual total = monthly × 12 + annual fund.
+                Admission fee is charged only once at the time of joining. Annual total = monthly × 12 + annual fund.
               </p>
             </div>
           </ScrollReveal>
@@ -515,151 +416,6 @@ export default function FeeStructure() {
                     </div>
                   </div>
                 ))}
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* ── Interactive UPI Payment ── */}
-          <ScrollReveal>
-            <div className="bg-white rounded-3xl border border-border shadow-md overflow-hidden">
-
-              {/* Header */}
-              <div className="bg-primary px-8 py-6 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                  <IndianRupee className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-serif font-bold text-white">Pay Admission Fee Online</h2>
-                  <p className="text-primary-foreground/70 text-sm">Select your class — amount fills automatically</p>
-                </div>
-              </div>
-
-              <div className="p-8 space-y-8">
-
-                {/* Step 1 — Class selector */}
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Step 1 — Select Class</p>
-                  <div className="relative">
-                    <select
-                      value={selectedClass}
-                      onChange={e => setSelectedClass(e.target.value)}
-                      className="w-full appearance-none border-2 border-primary/30 focus:border-primary rounded-xl px-4 py-3.5 text-base font-semibold text-black bg-white outline-none cursor-pointer pr-10"
-                    >
-                      {classOptions.map(cls => (
-                        <option key={cls} value={cls}>{cls}</option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Amount display */}
-                <div className="bg-green-50 border-2 border-green-200 rounded-2xl px-6 py-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-green-700 mb-1">Admission Fee for {selectedClass}</p>
-                    <p className="text-4xl font-serif font-bold text-green-700">₹ {admissionAmt.toLocaleString('en-IN')}</p>
-                    <p className="text-xs text-green-600 mt-1">One-time · Session 2026–27</p>
-                  </div>
-                  <div className="w-14 h-14 rounded-full bg-green-200 flex items-center justify-center">
-                    <IndianRupee className="w-7 h-7 text-green-700" />
-                  </div>
-                </div>
-
-                {/* Step 2 — Pay now */}
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">Step 2 — Pay Now</p>
-
-                  {/* Tab switcher */}
-                  <div className="flex rounded-xl overflow-hidden border border-border mb-5">
-                    <button
-                      onClick={() => setPayTab('qr')}
-                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold transition-colors ${payTab === 'qr' ? 'bg-primary text-white' : 'bg-white text-muted-foreground hover:bg-muted/40'}`}
-                    >
-                      <QrCode className="w-4 h-4" /> Scan QR Code
-                    </button>
-                    <button
-                      onClick={() => setPayTab('apps')}
-                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold transition-colors ${payTab === 'apps' ? 'bg-primary text-white' : 'bg-white text-muted-foreground hover:bg-muted/40'}`}
-                    >
-                      <Smartphone className="w-4 h-4" /> Open App Directly
-                    </button>
-                  </div>
-
-                  {/* QR Code tab */}
-                  {payTab === 'qr' && (
-                    <div className="flex flex-col items-center gap-4 py-4">
-                      <div className="bg-white p-4 rounded-2xl border-2 border-primary/20 shadow-md">
-                        <QRCode value={upiStr} size={200} bgColor="#ffffff" fgColor="#0a1e3d" />
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm font-semibold text-black">Scan with any UPI app</p>
-                        <p className="text-xs text-muted-foreground mt-1">PhonePe · Google Pay · Paytm · BHIM · Any bank app</p>
-                        <p className="text-xs text-green-700 font-semibold mt-2">Amount ₹ {admissionAmt.toLocaleString('en-IN')} already filled</p>
-                      </div>
-
-                      {/* Copy UPI ID */}
-                      <button
-                        onClick={copyUpiId}
-                        className="flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 text-sm font-semibold text-primary hover:bg-primary/5 transition-colors"
-                      >
-                        {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
-                        {copied ? 'Copied!' : `Copy UPI ID: ${UPI_ID}`}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* App buttons tab */}
-                  {payTab === 'apps' && (
-                    <div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {upiApps.map(app => (
-                          <a
-                            key={app.id}
-                            href={appLink(app.id, admissionAmt, payNote)}
-                            className={`flex flex-col items-center gap-2 py-4 px-3 rounded-2xl bg-gradient-to-br ${app.gradient} ${app.border ?? ''} hover:scale-105 active:scale-95 transition-transform cursor-pointer shadow-sm`}
-                          >
-                            {app.logo}
-                            <span className={`text-xs font-bold ${app.textColor}`}>{app.label}</span>
-                            <span className={`text-[10px] font-semibold ${app.textColor} opacity-80`}>
-                              ₹ {admissionAmt.toLocaleString('en-IN')} →
-                            </span>
-                          </a>
-                        ))}
-                      </div>
-                      <p className="mt-3 text-xs text-muted-foreground flex items-start gap-1.5">
-                        <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                        Mobile pe tap karo — app khulega with UPI ID <span className="font-mono font-semibold text-black">{UPI_ID}</span> aur amount ₹{admissionAmt.toLocaleString('en-IN')} already filled.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Cash option */}
-                <div className="flex items-start gap-3 text-sm p-4 rounded-xl bg-muted/30 border border-border">
-                  <IndianRupee className="w-4 h-4 text-secondary mt-0.5 shrink-0" />
-                  <div>
-                    <p className="font-semibold text-black">Pay by Cash at School Office</p>
-                    <p className="text-xs text-muted-foreground">Mon–Sat, 9 AM – 2 PM · Railway Road, Kalayat</p>
-                  </div>
-                </div>
-
-                {/* Bank Transfer */}
-                <div className="text-sm rounded-xl border border-blue-200 overflow-hidden">
-                  <div className="flex items-start gap-3 p-4 bg-blue-50">
-                    <IndianRupee className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
-                    <div>
-                      <p className="font-semibold text-black">Bank Transfer (NEFT / IMPS)</p>
-                      <div className="space-y-1 text-xs mt-2">
-                        <p><span className="font-bold text-black">Bank:</span> State Bank of India, Kalayat</p>
-                        <p><span className="font-bold text-black">A/C Name:</span> Bal Vikas Public School</p>
-                        <p><span className="font-bold text-black">A/C No.:</span> 39248675012</p>
-                        <p><span className="font-bold text-black">IFSC:</span> SBIN0009876</p>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-2 italic">* Share transaction ID at office after transfer.</p>
-                    </div>
-                  </div>
-                </div>
-
               </div>
             </div>
           </ScrollReveal>

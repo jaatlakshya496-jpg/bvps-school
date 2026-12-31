@@ -325,6 +325,7 @@ export default function Home() {
 
   // Auto-advance hero slides (length badle toh interval bhi naya closure le)
   useEffect(() => {
+    if (heroSlides.length < 2) return;
     const timer = setInterval(() => {
       changeSlide((prev) => (prev + 1) % heroSlides.length);
     }, 4500);
@@ -354,6 +355,7 @@ export default function Home() {
   const prev = () => changeSlide((s) => (s - 1 + heroSlides.length) % heroSlides.length);
   const next = () => changeSlide((s) => (s + 1) % heroSlides.length);
 
+
   return (
     <div className="flex flex-col">
 
@@ -363,7 +365,7 @@ export default function Home() {
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       </Helmet>
-      <section className="relative min-h-[600px] overflow-hidden bg-black">
+      <section className="relative min-h-[600px] overflow-hidden bg-primary">
         <AnimatePresence mode="sync">
           <motion.div
             key={activeSlide}
@@ -373,7 +375,7 @@ export default function Home() {
             transition={{ duration: 0.7, ease: 'easeInOut' }}
             className="absolute inset-0"
           >
-            <div className="absolute inset-0 bg-black">
+            <div className="absolute inset-0 bg-primary">
               {/* Blurred photo backfill for sides — full screen colour, no solid band.
                   Ye sirf pehli slide par render hota hai; baaki slides tabhi add hoti
                   hain jab background blur-transition poori ho jaaye, jisse do slider
@@ -400,8 +402,8 @@ export default function Home() {
               />
             </div>
             {/* Crisp natural shadow for pure photo view with readable text */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0b1830]/85 via-[#0b1830]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0b1830]/80 via-[#0b1830]/25 to-transparent" />
           </motion.div>
         </AnimatePresence>
 
@@ -419,7 +421,7 @@ export default function Home() {
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 Admissions Open 2026–27
               </span>
-              <span className="inline-flex px-3 py-1 rounded-full bg-black/50 text-amber-300 text-xs font-semibold border border-amber-300/30 backdrop-blur-xs">
+              <span className="inline-flex px-3 py-1 rounded-full bg-primary/60 text-amber-300 text-xs font-semibold border border-amber-300/30 backdrop-blur-xs">
                 📍 {get('home.hero.badge', 'Kalayat, Kaithal')}
               </span>
             </div>
@@ -433,7 +435,7 @@ export default function Home() {
               “{get('home.hero.tagline', 'Empowering Young Minds, Building Bright Futures.')}”
             </p>
 
-            <p className="text-xs sm:text-sm md:text-base text-white/90 mb-6 max-w-2xl leading-relaxed font-normal bg-black/35 backdrop-blur-xs p-3.5 sm:p-4 rounded-2xl border border-white/10 shadow-lg">
+            <p className="text-xs sm:text-sm md:text-base text-white/90 mb-6 max-w-2xl leading-relaxed font-normal bg-primary/45 backdrop-blur-xs p-3.5 sm:p-4 rounded-2xl border border-white/10 shadow-lg">
               {get(
                 'home.hero.intro',
                 'Bal Vikas Public School mein hum students ko quality education ke saath discipline, confidence aur strong moral values dene par focus karte hain. Hamara goal hai ki har student apni knowledge aur talent ko develop karke future ke liye ready ho.',
@@ -449,7 +451,7 @@ export default function Home() {
               </Link>
               <Link
                 href="/gallery"
-                className="inline-flex items-center justify-center h-11 sm:h-12 px-6 sm:px-7 border-2 border-white text-white hover:bg-white hover:text-primary font-bold rounded-full text-xs sm:text-sm bg-black/30 transition-all hover:scale-105"
+                className="inline-flex items-center justify-center h-11 sm:h-12 px-6 sm:px-7 border-2 border-white text-white hover:bg-white hover:text-primary font-bold rounded-full text-xs sm:text-sm bg-primary/40 transition-all hover:scale-105"
               >
                 View High-Res Photos
               </Link>
@@ -530,7 +532,7 @@ export default function Home() {
       </section>
 
       {/* ── WHY CHOOSE BAL VIKAS PUBLIC SCHOOL? ── */}
-      <section className="py-14 bg-gradient-to-br from-primary via-[#0a2540] to-primary text-white relative overflow-hidden">
+      <section className="py-14 bg-gradient-to-br from-primary via-[#203a68] to-primary text-white relative overflow-hidden">
         {/* Glow ambient spots */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />

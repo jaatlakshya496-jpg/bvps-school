@@ -45,8 +45,8 @@ const KNOWLEDGE_BASE: KnowledgeItem[] = [
   },
   {
     keywords: ['fee', 'fees', 'fee structure', 'tuition', 'cost', 'charge', 'amount', 'payment', 'pay fees', 'paisa', 'paise', 'rupee', 'shulk', 'kharch', 'फीस', 'शुल्क', 'पैसे', 'भुगतान', 'जमा'],
-    responseEn: "The fee page shows class- and stream-wise admission fees, monthly tuition, annual funds, and payment options. Its figures may be outdated, so please confirm the latest amount with the school office before paying.",
-    responseHi: "फीस पेज पर कक्षा और संकाय के अनुसार प्रवेश शुल्क, मासिक फीस, वार्षिक फंड और भुगतान के विकल्प दिए हैं। वहाँ की रकम पुरानी हो सकती है—भुगतान से पहले स्कूल कार्यालय से नवीनतम फीस ज़रूर पक्की करें।",
+    responseEn: "The fee page lists class- and stream-wise admission fees, monthly tuition and annual funds. Its figures may be outdated, so please confirm the latest amount with the school office.",
+    responseHi: "फीस पेज पर कक्षा और संकाय के अनुसार प्रवेश शुल्क, मासिक फीस और वार्षिक फंड दिए हैं। वहाँ की रकम पुरानी हो सकती है—नवीनतम फीस के लिए स्कूल कार्यालय से संपर्क करें।",
     actionLink: { label: 'View Fee Structure', path: '/fee-structure' },
     suggestedFollowUps: ['Admission Process', 'Class 11–12 Fees', 'School Timings']
   },
@@ -446,7 +446,7 @@ export function VoiceBot() {
           }}
           aria-label="Open BVPS AI Robot Assistant"
           title={lang === 'hi' ? 'BVPS AI रोबोट से बात करें' : 'Chat with BVPS AI Robot'}
-          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-primary via-[#1e3a8a] to-secondary text-white p-0 shadow-2xl hover:shadow-primary/50 hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-amber-300/40 group"
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-primary via-[#25457a] to-secondary text-white p-0 shadow-2xl hover:shadow-primary/50 hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-amber-300/40 group"
         >
           {/* Animated Mini Robot Icon */}
           <div className="w-10 h-10 rounded-full bg-primary/40 flex items-center justify-center shrink-0">
@@ -466,7 +466,7 @@ export function VoiceBot() {
         <div className="fixed bottom-24 right-3 sm:right-6 w-[95vw] sm:w-[430px] max-h-[85vh] h-[640px] z-[60] bg-white rounded-3xl shadow-2xl border-2 border-primary/20 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-250">
           
           {/* Top Bar */}
-          <div className="bg-gradient-to-r from-primary via-[#1e3a8a] to-primary p-3.5 text-white flex items-center justify-between shadow-sm relative shrink-0">
+          <div className="bg-gradient-to-r from-primary via-[#25457a] to-primary p-3.5 text-white flex items-center justify-between shadow-sm relative shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="relative w-10 h-10 rounded-2xl bg-white p-0.5 shadow-sm border border-amber-400/60 shrink-0 overflow-hidden">
                 <img src={schoolLogo} alt="BVPS Logo" className="w-full h-full object-contain" />

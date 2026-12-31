@@ -92,8 +92,8 @@ export default function Gallery() {
       <PageSeo path="/gallery" />
 
       {/* Editorial Hero */}
-      <section className="relative overflow-hidden bg-[#07101f] py-10 text-white md:py-14">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_25%,rgba(249,115,22,0.18),transparent_30%),radial-gradient(circle_at_90%_80%,rgba(34,211,238,0.16),transparent_34%)]" />
+      <section className="relative overflow-hidden bg-[#122344] py-10 text-white md:py-14">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_25%,rgba(209,131,16,0.2),transparent_30%),radial-gradient(circle_at_90%_80%,rgba(42,132,123,0.22),transparent_34%)]" />
         <div className="container relative mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-[1.05fr_0.95fr] md:px-6">
           <motion.div
             initial={{ opacity: 0, x: -28 }}
@@ -107,7 +107,7 @@ export default function Gallery() {
             </div>
 <h1 className="font-serif text-5xl font-bold leading-[0.95] tracking-tight text-white md:text-7xl">
   {get('gallery.hero.title', 'School Moments')}
-  <span className="block bg-gradient-to-r from-orange-400 via-pink-400 to-cyan-300 bg-clip-text text-transparent">
+  <span className="block bg-gradient-to-r from-amber-300 via-secondary to-teal-300 bg-clip-text text-transparent">
     {get('gallery.hero.name', 'at Bal Vikas Public School')}
   </span>
 </h1>
@@ -120,9 +120,9 @@ export default function Gallery() {
                 <span className="ml-1.5 text-white/55">visual stories</span>
               </div>
               <div className="flex items-center gap-1.5 text-white/55">
-                <span className="h-2 w-2 rounded-full bg-orange-400" />
-                <span className="h-2 w-2 rounded-full bg-pink-400" />
-                <span className="h-2 w-2 rounded-full bg-cyan-300" />
+                <span className="h-2 w-2 rounded-full bg-secondary" />
+                <span className="h-2 w-2 rounded-full bg-amber-300" />
+                <span className="h-2 w-2 rounded-full bg-teal-300" />
                 Real moments from BVPS
               </div>
             </div>
@@ -145,7 +145,7 @@ export default function Gallery() {
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">Featured story</p>
                   <p className="mt-1 text-sm font-semibold text-white">Life at Bal Vikas</p>
                 </div>
-                <Images className="h-5 w-5 text-cyan-300" />
+                <Images className="h-5 w-5 text-teal-300" />
               </div>
             </div>
           </motion.div>
@@ -153,7 +153,7 @@ export default function Gallery() {
       </section>
 
       {/* Filter Bar */}
-      <section className="sticky top-[72px] z-30 border-b border-white/10 bg-[#0c1729] shadow-xl">
+      <section className="sticky top-[72px] z-30 border-b border-white/10 bg-[#122344] shadow-xl">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
           <div className="flex items-center gap-2 overflow-x-auto py-4 scrollbar-hide">
             {categories.map((cat) => (
@@ -163,13 +163,13 @@ export default function Gallery() {
                 whileTap={{ scale: 0.95 }}
                 className={`shrink-0 px-5 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${
                   activeCategory === cat
-                    ? 'bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-lg shadow-orange-500/20 scale-105'
+                    ? 'bg-gradient-to-r from-secondary to-amber-400 text-primary shadow-lg shadow-secondary/25 scale-105'
                     : 'border border-white/10 bg-white/[0.07] text-white/60 hover:bg-white/15 hover:text-white'
                 }`}
               >
                 {cat}
                 {cat !== 'All' && (
-                  <span className={`ml-1.5 text-xs ${activeCategory === cat ? 'text-white/75' : 'text-white/40'}`}>
+                  <span className={`ml-1.5 text-xs ${activeCategory === cat ? 'text-primary/75' : 'text-white/40'}`}>
                     ({galleryImages.filter(i => i.category === cat).length})
                   </span>
                 )}
@@ -180,12 +180,12 @@ export default function Gallery() {
       </section>
 
       {/* Editorial Grid */}
-      <section className="min-h-[60vh] bg-[#f3f5f9] py-12 md:py-16">
+      <section className="min-h-[60vh] bg-background py-12 md:py-16">
         <div className="container mx-auto max-w-6xl px-4 md:px-6">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-orange-500">Browse the collection</p>
-              <h2 className="font-serif text-3xl font-bold text-[#07101f] md:text-4xl">Stories from school life</h2>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.22em] text-secondary">Browse the collection</p>
+              <h2 className="font-serif text-3xl font-bold text-foreground md:text-4xl">Stories from school life</h2>
             </div>
             <motion.p
               key={activeCategory}
@@ -307,7 +307,7 @@ export default function Gallery() {
                   key={i}
                   onClick={(e) => { e.stopPropagation(); setLightboxIndex(i); }}
                   aria-label={`View photo ${i + 1}`}
-                  animate={{ backgroundColor: i === lightboxIndex ? '#f97316' : 'rgba(255,255,255,0.4)' }}
+                  animate={{ backgroundColor: i === lightboxIndex ? '#d18310' : 'rgba(255,255,255,0.4)' }}
                   className={`h-1.5 rounded-full transition-all ${i === lightboxIndex ? 'w-6' : 'w-1.5 hover:bg-white/80'}`}
                 />
               ))}

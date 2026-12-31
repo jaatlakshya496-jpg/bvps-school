@@ -236,7 +236,7 @@ export default function About() {
       {/* Page Header */}
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
         <img src={aboutImg} alt="Bal Vikas Public School campus building, Railway Road, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/30 to-primary/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/55 to-primary/80" />
         <div className="container mx-auto text-center relative z-10">
           <ScrollReveal>
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-white mb-4">{get('about.hero.title', 'About Bal Vikas Public School Kalayat')}</h1>
@@ -347,7 +347,7 @@ export default function About() {
             </ScrollReveal>
 
             <ScrollReveal delay={0.2}>
-              <div className="bg-gradient-to-br from-primary via-[#0a2540] to-primary text-white p-8 sm:p-10 rounded-3xl shadow-xl h-full relative overflow-hidden group border border-secondary/20">
+              <div className="bg-gradient-to-br from-primary via-[#203a68] to-primary text-white p-8 sm:p-10 rounded-3xl shadow-xl h-full relative overflow-hidden group border border-secondary/20">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/15 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-700" />
                 <div className="flex items-center gap-3 mb-5 relative z-10">
                   <div className="w-12 h-12 rounded-2xl bg-secondary text-primary flex items-center justify-center shadow-lg shadow-secondary/25">
@@ -425,7 +425,7 @@ export default function About() {
 
           {/* Principal's Message Section */}
           <ScrollReveal>
-            <div className="mb-24 bg-gradient-to-br from-primary via-[#082038] to-primary rounded-3xl p-8 sm:p-12 shadow-2xl overflow-hidden relative border-2 border-secondary/30">
+            <div className="mb-24 bg-gradient-to-br from-primary via-[#203a68] to-primary rounded-3xl p-8 sm:p-12 shadow-2xl overflow-hidden relative border-2 border-secondary/30">
               <div className="absolute top-0 right-0 w-80 h-80 bg-secondary/15 rounded-full -translate-y-1/3 translate-x-1/3 blur-xl pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-60 h-60 bg-amber-400/10 rounded-full translate-y-1/3 -translate-x-1/3 blur-xl pointer-events-none" />
               
@@ -495,10 +495,10 @@ export default function About() {
 
           {/* Our Journey Timeline */}
           <ScrollReveal>
-            <section className="mb-24 overflow-hidden rounded-[2rem] bg-[#07101f] p-6 text-white shadow-2xl md:p-10 lg:p-12">
+            <section className="mb-24 overflow-hidden rounded-[2rem] bg-[#122344] p-6 text-white shadow-2xl md:p-10 lg:p-12">
               <div className="relative">
-                <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-fuchsia-500/15 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
+                <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-secondary/10 blur-3xl" />
 
                 <div className="relative z-10 mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
                   <div className="max-w-2xl">
@@ -522,7 +522,7 @@ export default function About() {
                           key={image.src}
                           src={image.src}
                           alt={image.alt}
-                          className="h-10 w-10 rounded-full border-2 border-[#07101f] object-cover"
+                          className="h-10 w-10 rounded-full border-2 border-[#122344] object-cover"
                           style={{ zIndex: 3 - i }}
                         />
                       ))}
@@ -540,7 +540,7 @@ export default function About() {
                     whileInView={{ scaleX: 1, opacity: 1 }}
                     viewport={{ once: true, amount: 0.35 }}
                     transition={{ duration: 1.2, ease: 'easeOut' }}
-                    className="pointer-events-none absolute bottom-7 left-5 top-5 w-px origin-top bg-gradient-to-b from-orange-400 via-fuchsia-400 to-teal-300 lg:bottom-auto lg:left-[12%] lg:right-[12%] lg:top-5 lg:h-px lg:w-auto lg:origin-left lg:bg-gradient-to-r"
+                    className="pointer-events-none absolute bottom-7 left-5 top-5 w-px origin-top bg-gradient-to-b from-secondary via-amber-300 to-accent lg:bottom-auto lg:left-[12%] lg:right-[12%] lg:top-5 lg:h-px lg:w-auto lg:origin-left lg:bg-gradient-to-r"
                   />
                   {journeyMilestones.map((milestone, index) => (
                     <motion.article
@@ -553,9 +553,9 @@ export default function About() {
                       className="group relative ml-10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.07] shadow-lg backdrop-blur-sm transition-colors duration-300 hover:bg-white/[0.12] lg:ml-0 lg:pt-14"
                     >
                       <motion.div
-                        animate={{ scale: [1, 1.12, 1], boxShadow: ['0 0 0 0 rgba(249,115,22,0)', '0 0 0 8px rgba(249,115,22,0.12)', '0 0 0 0 rgba(249,115,22,0)'] }}
+                        animate={{ scale: [1, 1.12, 1], boxShadow: ['0 0 0 0 rgba(209,131,16,0)', '0 0 0 8px rgba(209,131,16,0.14)', '0 0 0 0 rgba(209,131,16,0)'] }}
                         transition={{ duration: 2.2, repeat: Infinity, delay: index * 0.2 }}
-                        className={`absolute -left-10 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[#07101f] bg-gradient-to-br ${milestone.color} text-white lg:left-1/2 lg:top-0 lg:-translate-x-1/2`}
+                        className={`absolute -left-10 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border-4 border-[#122344] bg-gradient-to-br ${milestone.color} text-white lg:left-1/2 lg:top-0 lg:-translate-x-1/2`}
                       >
                         <span className="h-2 w-2 rounded-full bg-white" />
                       </motion.div>
@@ -565,7 +565,7 @@ export default function About() {
                           alt={milestone.title}
                           className="h-full w-full object-cover transition duration-700 group-hover:scale-110 brightness-105 contrast-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#07101f] via-transparent to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#122344] via-transparent to-transparent" />
                         <div className={`absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${milestone.color} text-white shadow-lg`}>
                           <milestone.icon className="h-5 w-5" />
                         </div>

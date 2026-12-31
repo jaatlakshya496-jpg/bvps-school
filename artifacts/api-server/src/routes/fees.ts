@@ -87,7 +87,7 @@ const feeConfigSchema = z
 
 /**
  * DB se fees padho. DB error par **defaults return nahi karta** — warna user
- * outdated fees dekh kar galat amount pay kar sakta hai. Caller 503 deta hai
+ * outdated fees dekh kar galat amount par bharosa kar sakta hai. Caller 503 deta hai
  * aur frontend saaf warning dikhata hai.
  */
 export async function readFeeConfig(): Promise<FeeConfig> {
@@ -159,7 +159,7 @@ router.get("/", async (_req: Request, res: Response) => {
     res.status(503).json({
       success: false,
       error:
-        "Current fee information could not be loaded. Please confirm the latest fees with the school office before paying.",
+        "Current fee information could not be loaded. Please confirm the latest fees with the school office.",
     });
   }
 });

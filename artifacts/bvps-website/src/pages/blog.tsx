@@ -42,7 +42,7 @@ export default function Blog() {
 
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
         <img src={heroImg} alt="Bal Vikas Public School campus building, Railway Road, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/40 to-primary/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/55 to-primary/80" />
         <div className="container mx-auto text-center relative z-10">
           <ScrollReveal>
             <span className="text-secondary font-semibold uppercase tracking-widest text-sm">News &amp; Updates</span>
@@ -161,7 +161,7 @@ export default function Blog() {
                         />
                       </div>
                     ) : (
-                      <div className={`${index === 0 ? 'h-44 md:h-52' : 'h-32'} bg-gradient-to-br from-primary to-[#18315e] flex items-center justify-center`}>
+                      <div className={`${index === 0 ? 'h-44 md:h-52' : 'h-32'} bg-gradient-to-br from-primary to-[#25457a] flex items-center justify-center`}>
                         <Newspaper className="w-10 h-10 text-secondary opacity-60" />
                       </div>
                     )}

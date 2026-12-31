@@ -309,7 +309,7 @@ export default function Results() {
       {/* ── Hero ── */}
       <div className="bg-primary pt-24 pb-20 px-4 relative overflow-hidden">
         <img src={heroSchoolImg} alt="Bal Vikas Public School school building, Kalayat, Haryana" className="absolute inset-0 w-full h-full object-cover object-center opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/30 to-primary/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/80 via-primary/65 to-primary/85" />
         <div className="absolute inset-0 pointer-events-none select-none">
           {[...Array(10)].map((_, i) => (
             <motion.div key={i}
@@ -382,7 +382,7 @@ export default function Results() {
 
       {/* ── Grid ── */}
       <section className="py-16 flex-1"
-        style={{ background: 'linear-gradient(135deg, #0f0c29 0%, #1a1a2e 50%, #16213e 100%)' }}>
+        style={{ background: 'linear-gradient(135deg, #122344 0%, #192c57 50%, #203a68 100%)' }}>
         <div className="container mx-auto px-4 md:px-6 max-w-7xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -528,7 +528,7 @@ export default function Results() {
 
                     {/* Right: info */}
                     <div className="flex-1 flex flex-col"
-                      style={{ background: 'linear-gradient(160deg, #1a1a2e 0%, #0f0c29 100%)' }}>
+                      style={{ background: 'linear-gradient(160deg, #203a68 0%, #122344 100%)' }}>
                       {/* Sport header */}
                       <div className={`${sc.banner} px-6 py-3 flex items-center justify-between`}>
                         <span className={`font-bold text-sm ${sc.text}`}>{selected.sportLabel}</span>

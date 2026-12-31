@@ -179,7 +179,7 @@ export default function BlogPostPage() {
       </Helmet>
 
       <div className="bg-primary pt-24 pb-16 px-4 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/50 to-primary/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/60 to-primary/80" />
         <div className="container mx-auto text-center relative z-10 max-w-4xl">
           <ScrollReveal>
             <span className="inline-flex items-center gap-2 text-secondary font-semibold uppercase tracking-widest text-sm">
