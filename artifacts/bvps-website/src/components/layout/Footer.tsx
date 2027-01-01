@@ -8,7 +8,7 @@ export function Footer() {
   const { get } = useSiteContent();
 
   return (
-    <footer aria-label="Site footer" className="bg-primary text-primary-foreground pt-16 pb-8 border-t-[8px] border-secondary">
+    <footer aria-label="Site footer" className="relative bg-primary text-primary-foreground pt-16 pb-8 border-t-[8px] border-secondary">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-12">
           
@@ -61,10 +61,6 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
-              {/* Owner-only hidden entry — public ko sirf ek faint lock icon dikhta hai */}
-              <li className="-mt-1.5 -ml-1">
-                <SitemapAdminAccess />
-              </li>
             </ul>
           </div>
 
@@ -152,6 +148,9 @@ export function Footer() {
             </Link>
           </p>
         </div>
+      </div>
+      <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3">
+        <SitemapAdminAccess />
       </div>
     </footer>
   );
