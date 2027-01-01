@@ -329,15 +329,9 @@ export function VoiceBot() {
     setHasGreetedVoice(true);
   };
 
-  const openBot = (autoGreet = true) => {
+  const openBot = (_autoGreet = true) => {
     setIsOpen(true);
-    setViewMode('robot-welcome');
-    if (autoGreet && !hasGreetedVoiceRef.current) {
-      hasGreetedVoiceRef.current = true;
-      setTimeout(() => {
-        triggerNamasteGreeting();
-      }, 300);
-    }
+    setViewMode('chat');
   };
 
   const toggleListening = () => {
@@ -422,19 +416,6 @@ export function VoiceBot() {
       {/* Floating AI Robot Trigger — WhatsApp ke neeche, circular button */}
       <div className="fixed bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 select-none">
         
-        {/* Floating Greeting Speech Bubble (shows automatically) */}
-        {!isOpen && (
-          <div 
-            onClick={() => openBot(true)}
-            className="hidden md:flex items-center gap-2 bg-white/95 backdrop-blur-md text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-2xl shadow-xl border border-secondary/50 cursor-pointer hover:border-secondary hover:scale-105 transition-all duration-300 animate-bounce group"
-            style={{ animationDuration: '3s' }}
-          >
-            <span className="text-amber-500 font-bold">🙏 नमस्ते!</span>
-            <span className="text-primary font-medium">बोलकर पूछें</span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-          </div>
-        )}
-
         <button
           onClick={() => {
             if (isOpen) {
@@ -446,7 +427,7 @@ export function VoiceBot() {
           }}
           aria-label="Open BVPS AI Robot Assistant"
           title={lang === 'hi' ? 'BVPS AI रोबोट से बात करें' : 'Chat with BVPS AI Robot'}
-          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-primary via-[#25457a] to-secondary text-white p-0 shadow-2xl hover:shadow-primary/50 hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-amber-300/40 group"
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-primary via-[#123b83] to-secondary text-white p-0 shadow-2xl hover:shadow-primary/50 hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-amber-300/40 group"
         >
           {/* Animated Mini Robot Icon */}
           <div className="w-10 h-10 rounded-full bg-primary/40 flex items-center justify-center shrink-0">
@@ -466,7 +447,7 @@ export function VoiceBot() {
         <div className="fixed bottom-24 right-3 sm:right-6 w-[95vw] sm:w-[430px] max-h-[85vh] h-[640px] z-[60] bg-white rounded-3xl shadow-2xl border-2 border-primary/20 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-250">
           
           {/* Top Bar */}
-          <div className="bg-gradient-to-r from-primary via-[#25457a] to-primary p-3.5 text-white flex items-center justify-between shadow-sm relative shrink-0">
+          <div className="bg-gradient-to-r from-primary via-[#123b83] to-primary p-3.5 text-white flex items-center justify-between shadow-sm relative shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="relative w-10 h-10 rounded-2xl bg-white p-0.5 shadow-sm border border-amber-400/60 shrink-0 overflow-hidden">
                 <img src={schoolLogo} alt="BVPS Logo" className="w-full h-full object-contain" />
@@ -484,20 +465,6 @@ export function VoiceBot() {
 
             {/* Controls */}
             <div className="flex items-center gap-1.5">
-              {/* View Switcher: Robot Welcome Screen vs Chatboard */}
-              <button
-                onClick={() => {
-                  stopSpeaking();
-                  setViewMode(viewMode === 'robot-welcome' ? 'chat' : 'robot-welcome');
-                }}
-                className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-colors flex items-center gap-1 ${
-                  viewMode === 'robot-welcome' ? 'bg-amber-400 text-primary' : 'bg-white/15 text-white hover:bg-white/25'
-                }`}
-                title="Toggle Robot Host / Chatboard"
-              >
-                {viewMode === 'robot-welcome' ? 'चैटबोर्ड' : 'रोबोट देखें'}
-              </button>
-
               {/* Language Switch */}
               <button
                 onClick={toggleLanguage}
